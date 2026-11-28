@@ -28,12 +28,30 @@ export default function Purchases() {
   useEffect(() => { load() }, [])
 
   async function addSupplier() {
-    if (!newSupplier) return alert('Enter supplier name')
-    const { error } = await supabase.from('suppliers').insert({ name: newSupplier, phone: newSupplierPhone || null })
-    if (error) return alert(error.message)
-    setNewSupplier(''); setNewSupplierPhone(''); setSupplierName(newSupplier)
-    load()
-  }
+  if (!newSupplier) return alert('Enter supplier name')
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return alert('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return alert('No store found')
+
+  const { error } = await supabase.from('suppliers').insert([{
+    store_id: myStore.id,
+    name: newSupplier,
+    phone: newSupplierPhone || null,
+  }])
+
+  if (error) return alert('Save failed: ' + error.message)
+  setNewSupplier('')
+  setNewSupplierPhone('')
+  load()
+}
 
   function addToCart(p: any) {
     const ex = cart.find(c => c.id === p.id)
@@ -44,26 +62,40 @@ export default function Purchases() {
   const total = cart.reduce((s, c) => s + c.cost * c.qty, 0)
 
   async function receivePurchase() {
-    if (cart.length === 0) return alert('Add at least 1 product')
-    if (!supplierName) return alert('Pick a supplier')
-    const purchaseNumber = 'PO-' + Date.now().toString().slice(-6)
-    const { data: pur, error } = await supabase.from('purchases').insert({
-      purchase_number: purchaseNumber, supplier_name: supplierName, total, status: 'received'
-    }).select().single()
-    if (error || !pur) return alert('Failed: ' + error?.message)
+  if (cart.length === 0) return alert('Add at least 1 product')
+  if (!supplierName) return alert('Pick a supplier')
 
-    for (const item of cart) {
-      await supabase.from('purchase_items').insert({ purchase_id: pur.id, product_id: item.id, product_name: item.name, qty: item.qty, cost: item.cost, total: item.cost * item.qty })
-      const prod = products.find(p => p.id === item.id)
-      const newStock = Number(prod.stock) + Number(item.qty)
-      // Update stock + update cost price to latest cost if changed
-      await supabase.from('products').update({ stock: newStock, cost: item.cost }).eq('id', item.id)
-      await supabase.from('stock_movements').insert({ product_id: item.id, change: Number(item.qty), reason: 'Purchase', note: purchaseNumber })
-    }
-    alert(`Received! Stock added for ${cart.length} products`)
-    setCart([]); setSupplierName('')
-    load()
+  // --- ADD THIS: fetch myStore inside THIS function ---
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return alert('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return alert('No store found')
+  // --- END ---
+
+  const purchaseNumber = 'PO-' + Date.now().toString().slice(-6)
+  const { data: pur, error } = await supabase.from('purchases').insert({
+    store_id: myStore.id, purchase_number: purchaseNumber, supplier_name: supplierName, total, status: 'received'
+  }).select().single()
+  if (error || !pur) return alert('Failed: ' + error?.message)
+
+  for (const item of cart) {
+    await supabase.from('purchase_items').insert({ purchase_id: pur.id, product_id: item.id, product_name: item.name, qty: item.qty, cost: item.cost, total: item.cost * item.qty })
+    const prod = products.find(p => p.id === item.id)
+    const newStock = Number(prod.stock) + Number(item.qty)
+    // Update stock + update cost price to latest cost if changed
+    await supabase.from('products').update({ stock: newStock, cost: item.cost }).eq('id', item.id)
+    await supabase.from('stock_movements').insert({ product_id: item.id, change: Number(item.qty), reason: 'Purchase', note: purchaseNumber })
   }
+  alert(`Received! Stock added for ${cart.length} products`)
+  setCart([]); setSupplierName('')
+  load()
+}
 
   async function viewPurchase(p: any) {
     setSelected(p)

@@ -41,16 +41,32 @@ async function load() {
 useEffect(() => { load() }, [])
 
   async function addCustomer(e: any) {
-    e.preventDefault()
-    if (!name) return alert('Please enter a name')
-    const { error } = await supabase.from('customers').insert({ name, email, phone, address })
-    if (error) {
-      alert('Save failed: ' + error.message)
-      return
-    }
-    setName(''); setEmail(''); setPhone(''); setAddress('')
-    load()
+  e.preventDefault()
+  if (!name) return alert('Please enter a name')
+
+  // ADD THIS:
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return alert('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return alert('No store found')
+
+  const { error } = await supabase.from('customers').insert({
+    store_id: myStore.id, // ADD THIS
+    name, email, phone, address
+  })
+  if (error) {
+    alert('Save failed: ' + error.message)
+    return
   }
+  setName(''); setEmail(''); setPhone(''); setAddress('')
+  load()
+}
 
   return (
     <div style={{ color: '#111' }}>

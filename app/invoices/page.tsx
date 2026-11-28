@@ -26,25 +26,39 @@ export default function Invoices() {
   const total = selectedProduct ? Number(selectedProduct.price) * (Number(qty) || 1) : 0
 
   async function addInvoice(e: any) {
-    e.preventDefault()
-    if (!customerId || !productId) return alert('Pick a customer and a product')
-    const { error } = await supabase.from('invoices').insert({
-        invoice_number: 'INV-' + Date.now().toString().slice(-6),
-        customer_id: customerId,
-        product_id: productId,
-        quantity: Number(qty) || 1,
-        total: total,
-        status: 'unpaid'
-    })
-    if (error) return alert('Save failed: ' + error.message)
+  e.preventDefault()
+  if (!customerId || !productId) return alert('Pick a customer and a product')
 
-    // Reduce stock
-    if (selectedProduct) {
-      await supabase.from('products').update({ stock: selectedProduct.stock - (Number(qty) || 1) }).eq('id', productId)
-    }
-    setCustomerId(''); setProductId(''); setQty('1')
-    load()
+  // ADD THIS:
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return alert('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return alert('No store found')
+
+  const { error } = await supabase.from('invoices').insert({
+    store_id: myStore.id, // ADD THIS
+    invoice_number: 'INV-' + Date.now().toString().slice(-6),
+    customer_id: customerId,
+    product_id: productId,
+    quantity: Number(qty) || 1,
+    total: total,
+    status: 'unpaid'
+  })
+  if (error) return alert('Save failed: ' + error.message)
+
+  // Reduce stock
+  if (selectedProduct) {
+    await supabase.from('products').update({ stock: selectedProduct.stock - (Number(qty) || 1) }).eq('id', productId)
   }
+  setCustomerId(''); setProductId(''); setQty('1')
+  load()
+}
 
   async function markPaid(id: string) {
     await supabase.from('invoices').update({ status: 'paid' }).eq('id', id)

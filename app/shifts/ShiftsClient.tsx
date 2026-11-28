@@ -39,10 +39,26 @@ export default function ShiftsClient() {
   }
 
   async function openNewShift() {
-    const { error } = await supabase.from('shifts').insert([{ opening_cash: Number(openingCash || 0), status: 'open' }])
-    if (error) alert(error.message)
-    else { setOpeningCash(''); load() }
-  }
+  // ADD THIS:
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return alert('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return alert('No store found')
+
+  const { error } = await supabase.from('shifts').insert([{
+    store_id: myStore.id, // ADD THIS
+    opening_cash: Number(openingCash || 0),
+    status: 'open'
+  }])
+  if (error) alert(error.message)
+  else { setOpeningCash(''); load() }
+}
 
   async function closeShift() {
     if (!openShift) return
