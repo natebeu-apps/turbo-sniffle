@@ -83,7 +83,7 @@ export default function MobileNav() {
         )}
       </div>
 
-      <aside className={`sidebar ${open ? 'sidebar-open' : ''}`} style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 12px 16px', flexShrink: 0 }}>
           <div style={{ fontSize: 20, fontWeight: '800' }}>My Shop</div>
           <button onClick={() => setOpen(false)} className="close-btn" aria-label="Close menu">✕</button>
