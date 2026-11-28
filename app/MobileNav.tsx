@@ -121,19 +121,33 @@ export default function MobileNav() {
       {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
 
       {/* FIXED BOTTOM NAV - CENTERED */}
-      <nav className="bottom-nav" style={{
-        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 40,
-        display: 'flex', justifyContent: 'space-evenly', alignItems: 'center',
-        background: 'white', borderTop: '1px solid #E2E8F0',
-        padding: '6px 4px calc(6px + env(safe-area-inset-bottom))',
-        height: 64, boxShadow: '0 -2px 10px rgba(0,0,0,0.05)',
-      }}>
+      <nav className="bottom-nav bottom-nav-fixed">
         <Link href="/" style={bottomBtn(isToday)}><span style={{ fontSize: 20, lineHeight: 1 }}>🏠</span><span>Today</span></Link>
         <Link href="/pos" style={bottomBtn(isSell)}><span style={{ fontSize: 20, lineHeight: 1 }}>🛒</span><span>Sell</span></Link>
         <Link href="/products" style={bottomBtn(isStock)}><span style={{ fontSize: 20, lineHeight: 1 }}>📦</span><span>Stock</span></Link>
         <Link href="/expenses" style={bottomBtn(isExpenses)}><span style={{ fontSize: 20, lineHeight: 1 }}>💸</span><span>Expenses</span></Link>
         <button onClick={() => setOpen(true)} style={bottomBtn(isMore)}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span>More</span></button>
       </nav>
+      <style>{`
+        .bottom-nav-fixed {
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+          display: flex; justify-content: space-evenly; align-items: center;
+          background: white; border-top: 1px solid #E2E8F0;
+          padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+          height: 64; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        /* DESKTOP: hide bottom bar + topbar, show sidebar */
+        @media (min-width: 900px) {
+          .bottom-nav-fixed { display: none !important; }
+          .mobile-topbar { display: none !important; }
+          .sidebar { transform: none !important; position: fixed !important; left: 0; top: 0; bottom: 0; }
+          .sidebar-backdrop { display: none !important; }
+        }
+        /* MOBILE: hide bottom bar overlap fix - add space at bottom */
+        @media (max-width: 899px) {
+          body { padding-bottom: 72px; }
+        }
+    `}</style>
     </>
   )
 }
