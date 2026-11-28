@@ -15,6 +15,22 @@ export default function DashboardClient() {
   const [hasStore, setHasStore] = useState(true)
   const [newStoreName, setNewStoreName] = useState('')
   const [creating, setCreating] = useState(false)
+  const [userName, setUserName] = useState('')
+
+  useEffect(() => {
+    async function getName() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      // FIX: Use YOUR name first, NOT store name. Store name is "My Shop", not you.
+      const metaName = user.user_metadata?.full_name || user.user_metadata?.name || user.user_metadata?.display_name || ''
+      const emailName = user.email?.split('@')[0] || ''
+      const name = metaName || emailName || ''
+      // Clean up: "john.doe" -> "John", "john_doe" -> "John"
+      const first = name.replace(/[._-]/g, ' ').split(' ')[0]
+      setUserName(first ? first.charAt(0).toUpperCase() + first.slice(1) : '')
+    }
+    getName()
+  }, [])
 
   async function load() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -121,13 +137,10 @@ export default function DashboardClient() {
 
   return (
     <div>
-      {/* Greeting - compact, no duplicate header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: 22, margin: 0 }}>👋 Good day</h1>
-          <p style={{ color: '#64748b', margin: '4px 0 0', fontSize: 13 }}>Here is your shop today</p>
-        </div>
-        <Link href="/pos" style={{ padding: '11px 18px', borderRadius: 999, background: '#008080', color: 'white', fontWeight: '800', textDecoration: 'none', fontSize: 14, whiteSpace: 'nowrap' }}>+ New Sale</Link>
+      {/* Greeting - fixed closing div, no emoji, no duplicate New Sale */}
+      <div>
+        <h1 style={{ fontSize: 26, margin: 0 }}>Good day{userName ? `, ${userName}` : ''}</h1>
+        <p style={{ color: '#64748b', margin: '4px 0 0', fontSize: 13 }}>Here is your shop today</p>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
@@ -136,7 +149,7 @@ export default function DashboardClient() {
         ))}
       </div>
 
-      {/* HERO - inspo style */}
+      {/* HERO */}
       <div style={{ background: '#008080', color: 'white', borderRadius: 20, padding: 20, marginTop: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
@@ -167,22 +180,13 @@ export default function DashboardClient() {
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700', fontSize: 12 }}>STOCK VALUE</small><h2 style={{ margin: '4px 0', fontSize: 20 }}>N${stockValue.toFixed(2)}</h2><small style={{ color: '#64748b' }}>{products.length} products • {lowStock.length} low stock</small></div>
       </div>
 
-      {/* Quick actions - inspo 4 buttons */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, marginTop: 12 }}>
-        {[
-          { label: 'POS', href: '/pos', icon: '🛒' },
-          { label: 'Products', href: '/products', icon: '📦' },
-          { label: 'Expenses', href: '/expenses', icon: '💸' },
-          { label: 'Daily', href: '/reports/daily', icon: '📊' },
-        ].map(a => (
-          <Link key={a.label} href={a.href} style={{ background: 'white', borderRadius: 14, padding: '12px 4px', textAlign: 'center', textDecoration: 'none', color: '#243B38', border: '1px solid #DCECE7' }}>
-            <div style={{ fontSize: 20 }}>{a.icon}</div>
-            <div style={{ fontSize: 12, fontWeight: '700', marginTop: 4 }}>{a.label}</div>
-          </Link>
-        ))}
+      {/* Quick actions - ONLY things NOT in bottom nav */}
+      <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+        <Link href="/expenses" style={{ flex: 1, background: '#243B38', borderRadius: 14, padding: '13px', textAlign: 'center', textDecoration: 'none', color: 'white', fontWeight: '800', fontSize: 14 }}>+ Add Expense</Link>
+        <Link href="/purchases" style={{ flex: 1, background: 'white', border: '1px solid #DCECE7', borderRadius: 14, padding: '13px', textAlign: 'center', textDecoration: 'none', color: '#243B38', fontWeight: '700', fontSize: 14 }}>New Purchase</Link>
       </div>
 
-      {/* Best sellers as list rows */}
+      {/* Best sellers */}
       <div style={{ ...card, marginTop: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3 style={{ margin: 0, fontSize: 16 }}>Best Sellers</h3>
@@ -215,7 +219,7 @@ export default function DashboardClient() {
         ))}
       </div>
 
-      {/* Business overview - compact */}
+      {/* Overview */}
       <div style={{ ...card, marginTop: 12 }}>
         <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>Overview</h3>
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', fontSize: 14 }}><span>Revenue</span><b>N${revenue.toFixed(2)}</b></div>
