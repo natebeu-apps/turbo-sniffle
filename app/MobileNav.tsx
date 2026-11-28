@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase'
 
 const groups = [
   { label: 'TODAY', links: [
-    { href: '/', label: 'Today' },
+    { href: '/dashboard', label: 'Today' },
     { href: '/reports/daily', label: 'Daily Summary' },
   ]},
   { label: 'SELL', links: [
@@ -75,7 +75,7 @@ export default function MobileNav() {
     <>
       <div className="mobile-topbar">
         <button onClick={() => setOpen(true)} className="menu-btn" aria-label="Open menu">☰ Menu</button>
-        <b>My Shop</b>
+        <b>Shap<span style={{ color: '#008080' }}>Track</span></b>
         {userEmail ? (
           <button onClick={handleLogout} style={{ background: 'none', border: '1px solid #DCECE7', borderRadius: 999, padding: '6px 10px', fontSize: 12, fontWeight: '700', cursor: 'pointer' }}>Log out</button>
         ) : (
@@ -85,7 +85,7 @@ export default function MobileNav() {
 
           <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 12px 16px', flexShrink: 0 }}>
-          <div style={{ fontSize: 20, fontWeight: '800' }}>My Shop</div>
+          <div style={{ fontSize: 20, fontWeight: '800' }}>Shap<span style={{ color: '#008080' }}>Track</span></div>
           <button onClick={() => setOpen(false)} className="close-btn" aria-label="Close menu">✕</button>
         </div>
 

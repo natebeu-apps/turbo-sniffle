@@ -1,9 +1,9 @@
 import './globals.css'
-import MobileNav from './MobileNav'
+import Shell from './Shell'
 
 export const metadata = {
-  title: 'My Shop',
-  description: 'Shop POS',
+  title: 'ShapTrack - Every sale counted. Every business empowered.',
+  description: 'Simple business management for informal traders, microbusinesses and small shops in Namibia and Africa.',
 }
 
 export const viewport = {
@@ -16,10 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <div className="app-shell">
-          <MobileNav />
-          <main className="main-content">{children}</main>
-        </div>
+        <Shell>{children}</Shell>
       </body>
     </html>
   )
