@@ -84,14 +84,14 @@ export default function ProfitClient() {
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         {['today', 'week', 'month', 'all'].map(r => (
-          <button key={r} onClick={() => setRange(r)} style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: range === r ? '#0f172a' : 'white', color: range === r ? 'white' : '#0f172a', fontWeight: '700', cursor: 'pointer', textTransform: 'capitalize' }}>{r === 'all' ? 'All Time' : r === 'week' ? 'Last 7 Days' : r}</button>
+          <button key={r} onClick={() => setRange(r)} style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: range === r ? '#243B38' : 'white', color: range === r ? 'white' : '#243B38', fontWeight: '700', cursor: 'pointer', textTransform: 'capitalize' }}>{r === 'all' ? 'All Time' : r === 'week' ? 'Last 7 Days' : r}</button>
         ))}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 16 }}>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>REVENUE</small><h2 style={{ margin: '4px 0' }}>N${totalRevenue.toFixed(2)}</h2><small style={{ color: '#64748b' }}>{filteredSales.length} sales</small></div>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>COST</small><h2 style={{ margin: '4px 0', color: '#dc2626' }}>N${totalCost.toFixed(2)}</h2><small style={{ color: '#64748b' }}>What stock cost you</small></div>
-        <div style={{ ...card, borderLeft: '4px solid #16a34a' }}><small style={{ color: '#64748b', fontWeight: '700' }}>PROFIT</small><h2 style={{ margin: '4px 0', color: '#16a34a' }}>N${totalProfit.toFixed(2)}</h2><small style={{ color: '#64748b' }}>Margin {margin.toFixed(1)}%</small></div>
+        <div style={{ ...card, borderLeft: '4px solid #008080' }}><small style={{ color: '#64748b', fontWeight: '700' }}>PROFIT</small><h2 style={{ margin: '4px 0', color: '#008080' }}>N${totalProfit.toFixed(2)}</h2><small style={{ color: '#64748b' }}>Margin {margin.toFixed(1)}%</small></div>
       </div>
 
       <div style={{ ...card, marginTop: 16 }}>
@@ -100,7 +100,7 @@ export default function ProfitClient() {
         {sorted.map(p => (
           <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
             <span><b>{p.name}</b> • {p.qty} sold</span>
-            <span>Revenue N${p.revenue.toFixed(2)} • Cost N${p.cost.toFixed(2)} • <b style={{ color: (p.revenue - p.cost) >= 0 ? '#16a34a' : '#dc2626' }}>Profit N${(p.revenue - p.cost).toFixed(2)}</b></span>
+            <span>Revenue N${p.revenue.toFixed(2)} • Cost N${p.cost.toFixed(2)} • <b style={{ color: (p.revenue - p.cost) >= 0 ? '#008080' : '#dc2626' }}>Profit N${(p.revenue - p.cost).toFixed(2)}</b></span>
           </div>
         ))}
       </div>

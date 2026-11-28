@@ -46,13 +46,13 @@ export default function OrderClient() {
       <p style={{ color: '#64748b' }}>Everything at or below its reorder level. Set how many to order, then copy or send it.</p>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-        <button onClick={copyList} style={{ padding: '12px 18px', borderRadius: 999, background: '#0f172a', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>{copied ? 'Copied!' : 'Copy List'}</button>
-        <button onClick={whatsappList} style={{ padding: '12px 18px', borderRadius: 999, background: '#16a34a', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>Send on WhatsApp</button>
+        <button onClick={copyList} style={{ padding: '12px 18px', borderRadius: 999, background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>{copied ? 'Copied!' : 'Copy List'}</button>
+        <button onClick={whatsappList} style={{ padding: '12px 18px', borderRadius: 999, background: '#008080', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>Send on WhatsApp</button>
       </div>
 
       <div style={{ ...card, marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>Low Stock - {low.length} items</h3>
-        {low.length === 0 && <p style={{ color: '#16a34a' }}>All good. No products are below their reorder level.</p>}
+        {low.length === 0 && <p style={{ color: '#008080' }}>All good. No products are below their reorder level.</p>}
         {low.map(p => {
           const qty = toOrder[p.id] ?? Math.max(10 - Number(p.stock || 0), 1)
           return (

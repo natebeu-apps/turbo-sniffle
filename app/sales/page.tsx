@@ -94,10 +94,10 @@ const profitForSelected = selected?.status === 'refunded' ? 0 : items.reduce((su
     <div style={{ color: '#111' }}>
       <h1>Sales History</h1>
       <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-        <a href="/" style={{ padding: '11px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: 'white', color: '#0f172a', fontWeight: '700', textDecoration: 'none', fontSize: 14 }}>
+        <a href="/" style={{ padding: '11px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: 'white', color: '#243B38', fontWeight: '700', textDecoration: 'none', fontSize: 14 }}>
           Back to Dashboard
         </a>
-        <a href="/pos" style={{ padding: '11px 18px', borderRadius: 999, background: '#16a34a', color: 'white', fontWeight: '800', textDecoration: 'none', fontSize: 14 }}>
+        <a href="/pos" style={{ padding: '11px 18px', borderRadius: 999, background: '#008080', color: 'white', fontWeight: '800', textDecoration: 'none', fontSize: 14 }}>
           Open POS Till
         </a>
       </div>

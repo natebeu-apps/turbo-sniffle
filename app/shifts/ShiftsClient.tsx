@@ -93,15 +93,15 @@ export default function ShiftsClient() {
           <p style={{ color: '#64748b' }}>How much cash is in the till right now?</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <input style={inputStyle} type="number" placeholder="Opening cash e.g. 500" value={openingCash} onChange={e => setOpeningCash(e.target.value)} />
-            <button onClick={openNewShift} style={{ background: '#16a34a', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 10, fontWeight: '800', cursor: 'pointer' }}>Open Shift</button>
+            <button onClick={openNewShift} style={{ background: '#008080', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 10, fontWeight: '800', cursor: 'pointer' }}>Open Shift</button>
           </div>
         </div>
       ) : (
-        <div style={{ ...card, marginTop: 16, borderLeft: '4px solid #16a34a' }}>
+        <div style={{ ...card, marginTop: 16, borderLeft: '4px solid #008080' }}>
           <h3 style={{ marginTop: 0 }}>🟢 Shift Open - Since {new Date(openShift.opened_at).toLocaleString()}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginTop: 12 }}>
             <div><small style={{ color: '#64748b', fontWeight: '700' }}>OPENING CASH</small><h2 style={{ margin: '4px 0' }}>N${Number(openShift.opening_cash).toFixed(2)}</h2></div>
-            <div><small style={{ color: '#64748b', fontWeight: '700' }}>CASH SALES</small><h2 style={{ margin: '4px 0', color: '#16a34a' }}>N${live?.cash.toFixed(2)}</h2></div>
+            <div><small style={{ color: '#64748b', fontWeight: '700' }}>CASH SALES</small><h2 style={{ margin: '4px 0', color: '#008080' }}>N${live?.cash.toFixed(2)}</h2></div>
             <div><small style={{ color: '#64748b', fontWeight: '700' }}>CARD / EFT</small><h2 style={{ margin: '4px 0' }}>N${((live?.card || 0) + (live?.eft || 0)).toFixed(2)}</h2></div>
             <div><small style={{ color: '#64748b', fontWeight: '700' }}>EXPECTED IN TILL</small><h2 style={{ margin: '4px 0' }}>N${liveExpected.toFixed(2)}</h2></div>
           </div>
@@ -109,9 +109,9 @@ export default function ShiftsClient() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
             <input style={inputStyle} type="number" placeholder="Cash counted at close" value={closingCash} onChange={e => setClosingCash(e.target.value)} />
             <input style={inputStyle} placeholder="Notes (optional)" value={notes} onChange={e => setNotes(e.target.value)} />
-            <button onClick={closeShift} style={{ background: '#0f172a', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 10, fontWeight: '800', cursor: 'pointer' }}>Close Shift</button>
+            <button onClick={closeShift} style={{ background: '#243B38', color: 'white', border: 'none', padding: '12px 20px', borderRadius: 10, fontWeight: '800', cursor: 'pointer' }}>Close Shift</button>
           </div>
-          {closingCash !== '' && <p style={{ fontWeight: '700', color: Number(closingCash) - liveExpected >= 0 ? '#16a34a' : '#dc2626' }}>Difference: N${(Number(closingCash) - liveExpected).toFixed(2)} {Number(closingCash) - liveExpected >= 0 ? '(over)' : '(short)'}</p>}
+          {closingCash !== '' && <p style={{ fontWeight: '700', color: Number(closingCash) - liveExpected >= 0 ? '#008080' : '#dc2626' }}>Difference: N${(Number(closingCash) - liveExpected).toFixed(2)} {Number(closingCash) - liveExpected >= 0 ? '(over)' : '(short)'}</p>}
         </div>
       )}
 
@@ -123,7 +123,7 @@ export default function ShiftsClient() {
           return (
             <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
               <span><b>{new Date(s.opened_at).toLocaleDateString()}</b> • {new Date(s.opened_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {s.closed_at ? new Date(s.closed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'OPEN'}</span>
-              <span>{s.status === 'open' ? <b style={{ color: '#16a34a' }}>OPEN</b> : <span>Total N${t.total.toFixed(2)} • Cash N${t.cash.toFixed(2)} • Counted N${Number(s.closing_cash || 0).toFixed(2)} • Diff N${(Number(s.closing_cash || 0) - Number(s.expected_cash || 0)).toFixed(2)}</span>}</span>
+              <span>{s.status === 'open' ? <b style={{ color: '#008080' }}>OPEN</b> : <span>Total N${t.total.toFixed(2)} • Cash N${t.cash.toFixed(2)} • Counted N${Number(s.closing_cash || 0).toFixed(2)} • Diff N${(Number(s.closing_cash || 0) - Number(s.expected_cash || 0)).toFixed(2)}</span>}</span>
             </div>
           )
         })}

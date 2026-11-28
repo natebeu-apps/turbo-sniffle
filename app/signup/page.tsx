@@ -35,7 +35,7 @@ export default function Signup() {
       <input placeholder="Shop Name - e.g. Kapana Corner" value={shopName} onChange={e => setShopName(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginBottom: 10, borderRadius: 8, border: '1px solid #ddd' }} />
       <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginBottom: 10, borderRadius: 8, border: '1px solid #ddd' }} />
       <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginBottom: 10, borderRadius: 8, border: '1px solid #ddd' }} />
-      <button onClick={handleSignup} style={{ width: '100%', padding: 13, background: '#16a34a', color: 'white', border: 'none', borderRadius: 10, fontWeight: '800' }}>Create Shop</button>
+      <button onClick={handleSignup} style={{ width: '100%', padding: 13, background: '#008080', color: 'white', border: 'none', borderRadius: 10, fontWeight: '800' }}>Create Shop</button>
       <p>{msg}</p>
       <Link href="/login">Already have an account? Log in</Link>
     </div>

@@ -32,7 +32,7 @@ export default function Login() {
       <h1>Log in</h1>
       <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginBottom: 10, borderRadius: 8, border: '1px solid #ddd' }} />
       <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} style={{ display: 'block', width: '100%', padding: 12, marginBottom: 10, borderRadius: 8, border: '1px solid #ddd' }} />
-      <button onClick={handleLogin} style={{ width: '100%', padding: 13, background: '#16a34a', color: 'white', border: 'none', borderRadius: 10, fontWeight: '800' }}>Log In</button>
+      <button onClick={handleLogin} style={{ width: '100%', padding: 13, background: '#008080', color: 'white', border: 'none', borderRadius: 10, fontWeight: '800' }}>Log In</button>
 
       <button onClick={() => setShowForgot(!showForgot)} style={{ background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', marginTop: 10, padding: 0 }}>
         Forgot password?

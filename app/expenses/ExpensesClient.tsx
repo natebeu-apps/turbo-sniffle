@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase'
 
 const card = { background: 'white', borderRadius: '14px', padding: '18px', border: '1px solid #e2e8f0' }
 const input = { width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: 15, boxSizing: 'border-box' as const }
-const btn = { padding: '12px 18px', borderRadius: '999px', background: '#0f172a', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }
+const btn = { padding: '12px 18px', borderRadius: '999px', background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }
 
 const CATS = ['Rent', 'Stock Purchase', 'Transport', 'Airtime / Data', 'Salaries', 'Electricity', 'Other']
 
@@ -121,7 +121,7 @@ async function load() {
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         {['today', 'week', 'month', 'all'].map(r => (
-          <button key={r} onClick={() => setRange(r)} style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: range === r ? '#0f172a' : 'white', color: range === r ? 'white' : '#0f172a', fontWeight: '700', cursor: 'pointer', textTransform: 'capitalize' }}>{r === 'all' ? 'All Time' : r === 'week' ? 'Last 7 Days' : r}</button>
+          <button key={r} onClick={() => setRange(r)} style={{ padding: '10px 18px', borderRadius: 999, border: '1px solid #e2e8f0', background: range === r ? '#243B38' : 'white', color: range === r ? 'white' : '#243B38', fontWeight: '700', cursor: 'pointer', textTransform: 'capitalize' }}>{r === 'all' ? 'All Time' : r === 'week' ? 'Last 7 Days' : r}</button>
         ))}
       </div>
 
@@ -129,7 +129,7 @@ async function load() {
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>REVENUE</small><h2 style={{ margin: '4px 0' }}>N${revenue.toFixed(2)}</h2></div>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>COST OF STOCK</small><h2 style={{ margin: '4px 0', color: '#dc2626' }}>N${cogs.toFixed(2)}</h2></div>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>EXPENSES</small><h2 style={{ margin: '4px 0', color: '#dc2626' }}>N${totalExpenses.toFixed(2)}</h2></div>
-        <div style={{ ...card, borderLeft: '4px solid #16a34a' }}><small style={{ color: '#64748b', fontWeight: '700' }}>NET PROFIT</small><h2 style={{ margin: '4px 0', color: netProfit >= 0 ? '#16a34a' : '#dc2626' }}>N${netProfit.toFixed(2)}</h2><small style={{ color: '#64748b' }}>Gross N${grossProfit.toFixed(2)} minus expenses</small></div>
+        <div style={{ ...card, borderLeft: '4px solid #008080' }}><small style={{ color: '#64748b', fontWeight: '700' }}>NET PROFIT</small><h2 style={{ margin: '4px 0', color: netProfit >= 0 ? '#008080' : '#dc2626' }}>N${netProfit.toFixed(2)}</h2><small style={{ color: '#64748b' }}>Gross N${grossProfit.toFixed(2)} minus expenses</small></div>
       </div>
 
       <div style={{ ...card, marginTop: 16 }}>

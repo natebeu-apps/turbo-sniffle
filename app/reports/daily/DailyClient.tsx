@@ -53,14 +53,14 @@ export default function DailyClient() {
           <h1 style={{ fontSize: 28, margin: 0 }}>Daily Summary</h1>
           <p style={{ color: '#64748b' }}>{new Date().toLocaleDateString()} - End of day printout</p>
         </div>
-        <button onClick={() => window.print()} style={{ padding: '12px 20px', borderRadius: 999, background: '#0f172a', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>Print / Save as PDF</button>
+        <button onClick={() => window.print()} style={{ padding: '12px 20px', borderRadius: 999, background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>Print / Save as PDF</button>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginTop: 16 }}>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>SALES TODAY</small><h2 style={{ margin: '4px 0' }}>{sales.length}</h2></div>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>REVENUE</small><h2 style={{ margin: '4px 0' }}>N${totalRevenue.toFixed(2)}</h2></div>
         <div style={card}><small style={{ color: '#64748b', fontWeight: '700' }}>COST</small><h2 style={{ margin: '4px 0', color: '#dc2626' }}>N${totalCost.toFixed(2)}</h2></div>
-        <div style={{ ...card, borderLeft: '4px solid #16a34a' }}><small style={{ color: '#64748b', fontWeight: '700' }}>PROFIT</small><h2 style={{ margin: '4px 0', color: '#16a34a' }}>N${profit.toFixed(2)}</h2></div>
+        <div style={{ ...card, borderLeft: '4px solid #008080' }}><small style={{ color: '#64748b', fontWeight: '700' }}>PROFIT</small><h2 style={{ margin: '4px 0', color: '#008080' }}>N${profit.toFixed(2)}</h2></div>
       </div>
 
       <div style={{ ...card, marginTop: 12 }}>
@@ -70,7 +70,7 @@ export default function DailyClient() {
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}><span>Card / Other Sales</span><b>N${cardSales.toFixed(2)}</b></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8, borderTop: '1px solid #f1f5f9', marginTop: 8 }}><span>Expected in Till</span><b>N${expected.toFixed(2)}</b></div>
         {shift && <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}><span>Counted at Close</span><b>N${Number(shift.closing_cash || 0).toFixed(2)}</b></div>}
-        {shift && <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}><span>Difference</span><b style={{ color: Number(shift.difference || 0) === 0 ? '#16a34a' : '#dc2626' }}>N${Number(shift.difference || 0).toFixed(2)}</b></div>}
+        {shift && <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}><span>Difference</span><b style={{ color: Number(shift.difference || 0) === 0 ? '#008080' : '#dc2626' }}>N${Number(shift.difference || 0).toFixed(2)}</b></div>}
       </div>
 
       <div style={{ ...card, marginTop: 12 }}>

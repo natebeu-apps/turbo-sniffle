@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
-const inputStyle = { padding: '12px', color: '#111', background: 'white', border: '1px solid #e2e8f0', borderRadius: '10px', width: '100%', boxSizing: 'border-box' as any }
-const card = { background: 'white', borderRadius: '14px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }
+const inputStyle = { padding: '12px', color: '#243B38', background: 'white', border: '1px solid #DCECE7', borderRadius: '12px', width: '100%', boxSizing: 'border-box' as any, fontSize: 14 }
+const card = { background: 'white', borderRadius: '16px', padding: '16px', border: '1px solid #DCECE7' }
 
 export default function Purchases() {
   const [suppliers, setSuppliers] = useState<any[]>([])
@@ -22,13 +22,10 @@ export default function Purchases() {
     if (!user) return
     const { data: myStore } = await supabase.from('stores').select('id').eq('owner_id', user.id).single()
     if (!myStore) { setPurchases([]); setSuppliers([]); setAllProducts([]); return }
-
     const { data: purchasesData } = await supabase.from('purchases').select('*').eq('store_id', myStore.id).order('created_at', { ascending: false })
     setPurchases(purchasesData || [])
-
     const { data: suppliersData } = await supabase.from('suppliers').select('*').eq('store_id', myStore.id).order('created_at', { ascending: false })
     setSuppliers(suppliersData || [])
-
     const { data: productsData } = await supabase.from('products').select('*').eq('store_id', myStore.id).order('name')
     setAllProducts(productsData || [])
   }
@@ -40,21 +37,16 @@ export default function Purchases() {
     if (!user) return alert('Not logged in')
     const { data: myStore } = await supabase.from('stores').select('id').eq('owner_id', user.id).single()
     if (!myStore) return alert('No store found')
-    const { error } = await supabase.from('suppliers').insert([{
-      store_id: myStore.id,
-      name: newSupplier,
-      phone: newSupplierPhone || null,
-    }])
+    const { error } = await supabase.from('suppliers').insert([{ store_id: myStore.id, name: newSupplier, phone: newSupplierPhone || null }])
     if (error) return alert('Save failed: ' + error.message)
-    setNewSupplier('')
-    setNewSupplierPhone('')
-    load()
+    setNewSupplier(''); setNewSupplierPhone(''); load()
   }
 
   function addToCart(p: any) {
+    const cost = Number(p.cost_price ?? p.cost ?? 0)
     const ex = cart.find(c => c.id === p.id)
     if (ex) setCart(cart.map(c => c.id === p.id ? { ...c, qty: c.qty + 1 } : c))
-    else setCart([...cart, { id: p.id, name: p.name, cost: Number(p.cost), qty: 1 }])
+    else setCart([...cart, { id: p.id, name: p.name, cost, qty: 1 }])
   }
 
   const total = cart.reduce((s, c) => s + c.cost * c.qty, 0)
@@ -75,12 +67,11 @@ export default function Purchases() {
       await supabase.from('purchase_items').insert({ purchase_id: pur.id, product_id: item.id, product_name: item.name, qty: item.qty, cost: item.cost, total: item.cost * item.qty })
       const prod = allProducts.find(p => p.id === item.id)
       const newStock = Number(prod?.stock || 0) + Number(item.qty)
-      await supabase.from('products').update({ stock: newStock, cost: item.cost }).eq('id', item.id)
+      await supabase.from('products').update({ stock: newStock, cost: item.cost, cost_price: item.cost }).eq('id', item.id)
       await supabase.from('stock_movements').insert({ product_id: item.id, change: Number(item.qty), reason: 'Purchase', note: purchaseNumber })
     }
     alert(`Received! Stock added for ${cart.length} products`)
-    setCart([]); setSupplierName('')
-    load()
+    setCart([]); setSupplierName(''); load()
   }
 
   async function viewPurchase(p: any) {
@@ -89,77 +80,91 @@ export default function Purchases() {
     setItems(data || [])
   }
 
-  // FIXED: was using empty `products`, now uses `allProducts`
   const filteredProducts = allProducts.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || (p.barcode || '').includes(search))
+  const totalSpent = purchases.reduce((a, p) => a + Number(p.total || 0), 0)
 
   return (
-    <div style={{ color: '#111' }}>
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>Purchases</h1>
-      <p style={{ color: '#64748b', marginTop: 0 }}>Buy stock from suppliers - stock goes UP automatically.</p>
-      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div style={{ flex: 1.5, minWidth: 320 }}>
+    <div style={{ color: '#243B38' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div>
+          <h1 style={{ fontSize: 22, margin: 0 }}>Purchases</h1>
+          <p style={{ color: '#64748b', margin: '4px 0 0', fontSize: 13 }}>Buy stock - stock goes UP automatically. Total spent: <b style={{ color: '#243B38' }}>N${totalSpent.toFixed(2)}</b></p>
+        </div>
+        <span style={{ padding: '6px 12px', borderRadius: 999, background: '#DCECE7', color: '#008080', fontWeight: '700', fontSize: 13 }}>{purchases.length} purchases</span>
+      </div>
+
+      <div className="purchases-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 14, alignItems: 'start', marginTop: 14 }}>
+        <div>
           <div style={card}>
-            <h3 style={{ marginTop: 0 }}>New Purchase</h3>
-            <label>Supplier</label>
-            <input list="sup-list" value={supplierName} onChange={e => setSupplierName(e.target.value)} placeholder="Select or type supplier..." style={inputStyle} />
+            <h3 style={{ marginTop: 0, fontSize: 16 }}>New Purchase</h3>
+            <label style={{ fontSize: 13, fontWeight: '700', color: '#64748b' }}>Supplier</label>
+            <input list="sup-list" value={supplierName} onChange={e => setSupplierName(e.target.value)} placeholder="Select or type supplier..." style={{ ...inputStyle, marginTop: 6 }} />
             <datalist id="sup-list">{suppliers.map(s => <option key={s.id} value={s.name} />)}</datalist>
-            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, marginTop: 10 }}>
               <input placeholder="New supplier name" value={newSupplier} onChange={e => setNewSupplier(e.target.value)} style={inputStyle} />
               <input placeholder="Phone" value={newSupplierPhone} onChange={e => setNewSupplierPhone(e.target.value)} style={inputStyle} />
-              <button onClick={addSupplier} style={{ padding: '12px 16px', background: '#0f172a', color: 'white', border: 'none', borderRadius: 10, cursor: 'pointer', whiteSpace: 'nowrap' }}>+ Add Supplier</button>
+              <button onClick={addSupplier} style={{ padding: '12px 14px', background: '#243B38', color: 'white', border: 'none', borderRadius: 12, cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' }}>+ Add</button>
             </div>
-            <input placeholder="Search product to buy..." value={search} onChange={e => setSearch(e.target.value)} style={{ ...inputStyle, marginTop: 12 }} />
+            <input placeholder="🔍 Search product to buy..." value={search} onChange={e => setSearch(e.target.value)} style={{ ...inputStyle, marginTop: 12 }} />
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 8, marginTop: 10, maxHeight: 300, overflowY: 'auto' }}>
               {filteredProducts.map(p => (
-                <button key={p.id} onClick={() => addToCart(p)} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: 10, cursor: 'pointer', textAlign: 'left' }}>
-                  <b>{p.name}</b><br /><small>Stock: {p.stock} | Cost: N${p.cost}</small>
+                <button key={p.id} onClick={() => addToCart(p)} style={{ background: '#F4EFE5', border: '1px solid #DCECE7', borderRadius: 12, padding: 10, cursor: 'pointer', textAlign: 'left' }}>
+                  <b style={{ fontSize: 14 }}>{p.name}</b><br /><small style={{ color: '#64748b' }}>Stock: {p.stock} • Cost: N${Number(p.cost_price ?? p.cost ?? 0).toFixed(2)}</small>
+                  <div style={{ color: '#008080', fontWeight: '800', fontSize: 12, marginTop: 4 }}>+ Add</div>
                 </button>
               ))}
             </div>
-            {search === '' && filteredProducts.length === 0 && <p style={{ color: '#94a3b8' }}>No products yet. Create a product first.</p>}
+            {search === '' && filteredProducts.length === 0 && <p style={{ color: '#94a3b8', fontSize: 14 }}>No products yet. Create a product first.</p>}
           </div>
-          <div style={{ ...card, marginTop: 16 }}>
-            <h3 style={{ marginTop: 0 }}>Purchase History</h3>
+
+          <div style={{ ...card, marginTop: 14 }}>
+            <h3 style={{ marginTop: 0, fontSize: 16 }}>Purchase History</h3>
             {purchases.map(p => (
-              <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #f1f5f9' }}>
-                <div><b>{p.purchase_number}</b> - {p.supplier_name}<br /><small>{new Date(p.created_at).toLocaleString()}</small></div>
-                <div style={{ textAlign: 'right' }}><b>N${Number(p.total).toFixed(2)}</b><br /><button onClick={() => viewPurchase(p)}>View</button></div>
+              <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #F4EFE5' }}>
+                <div><b style={{ fontSize: 14 }}>{p.purchase_number}</b> - {p.supplier_name}<br /><small style={{ color: '#64748b' }}>{new Date(p.created_at).toLocaleString()}</small></div>
+                <div style={{ textAlign: 'right' }}><b>N${Number(p.total).toFixed(2)}</b><br /><button onClick={() => viewPurchase(p)} style={{ border: 'none', background: 'none', color: '#008080', fontWeight: '700', cursor: 'pointer' }}>View →</button></div>
               </div>
             ))}
-            {purchases.length === 0 && <p style={{ color: '#94a3b8' }}>No purchases yet.</p>}
+            {purchases.length === 0 && <p style={{ color: '#94a3b8', fontSize: 14 }}>No purchases yet.</p>}
           </div>
         </div>
-        <div style={{ flex: 1, minWidth: 300, ...card }}>
-          <h3 style={{ marginTop: 0 }}>Receiving Cart ({cart.length})</h3>
-          {cart.map(item => (
-            <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
-              <div><b>{item.name}</b><br />
-                <small>Cost: N$</small>
-                <input type="number" value={item.cost} onChange={e => setCart(cart.map(c => c.id === item.id ? { ...c, cost: Number(e.target.value) } : c))} style={{ width: 70, padding: 6, borderRadius: 6, border: '1px solid #ddd' }} />
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={card}>
+            <h3 style={{ marginTop: 0, fontSize: 16 }}>Receiving Cart ({cart.length})</h3>
+            {cart.map(item => (
+              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid #F4EFE5' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ fontSize: 14, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</b>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#64748b' }}>Cost: N$
+                    <input type="number" value={item.cost} onChange={e => setCart(cart.map(c => c.id === item.id ? { ...c, cost: Number(e.target.value) } : c))} style={{ width: 70, padding: 6, borderRadius: 8, border: '1px solid #DCECE7' }} />
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                  <button onClick={() => setCart(cart.map(c => c.id === item.id ? { ...c, qty: Math.max(1, c.qty - 1) } : c))} style={{ width: 28, height: 28, borderRadius: 999, border: '1px solid #DCECE7', background: 'white', cursor: 'pointer', fontWeight: '800' }}>-</button><b>{item.qty}</b>
+                  <button onClick={() => setCart(cart.map(c => c.id === item.id ? { ...c, qty: c.qty + 1 } : c))} style={{ width: 28, height: 28, borderRadius: 999, border: '1px solid #DCECE7', background: 'white', cursor: 'pointer', fontWeight: '800' }}>+</button>
+                  <button onClick={() => setCart(cart.filter(c => c.id !== item.id))} style={{ border: 'none', background: 'none', color: '#dc2626', cursor: 'pointer', fontWeight: '700' }}>✕</button>
+                </div>
+                <b style={{ fontSize: 14 }}>N${(item.cost * item.qty).toFixed(2)}</b>
               </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <button onClick={() => setCart(cart.map(c => c.id === item.id ? { ...c, qty: Math.max(1, c.qty - 1) } : c))}>-</button><b>{item.qty}</b>
-                <button onClick={() => setCart(cart.map(c => c.id === item.id ? { ...c, qty: c.qty + 1 } : c))}>+</button>
-                <button onClick={() => setCart(cart.filter(c => c.id !== item.id))} style={{ color: 'red' }}>x</button>
-              </div>
-              <b>N${(item.cost * item.qty).toFixed(2)}</b>
+            ))}
+            {cart.length === 0 && <p style={{ color: '#94a3b8', fontSize: 14 }}>Tap a product to add it to this purchase.</p>}
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderRadius: 12, background: '#E8A84B', marginTop: 12, fontSize: 16 }}><span>Total Cost</span><b>N${total.toFixed(2)}</b></div>
+            <button onClick={receivePurchase} style={{ width: '100%', marginTop: 12, padding: 14, background: '#008080', color: 'white', border: 'none', borderRadius: 12, fontSize: 16, fontWeight: '800', cursor: 'pointer' }}>Receive Stock</button>
+            <p style={{ fontSize: 12, color: '#64748b', textAlign: 'center' }}>This will increase stock + record cost.</p>
+          </div>
+
+          {selected && (
+            <div style={card}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h3 style={{ margin: 0 }}>{selected.purchase_number}</h3><button onClick={() => setSelected(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontWeight: '700' }}>✕ Close</button></div>
+              <p style={{ fontSize: 14, color: '#64748b' }}>Supplier: {selected.supplier_name}<br />Date: {new Date(selected.created_at).toLocaleString()}</p>
+              {items.map(i => <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: 14 }}><span>{i.product_name} x {i.qty} @ N${Number(i.cost).toFixed(2)}</span><b>N${Number(i.total).toFixed(2)}</b></div>)}
+              <hr style={{ border: 'none', borderTop: '1px solid #F4EFE5' }} /><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>Total</b><b>N${Number(selected.total).toFixed(2)}</b></div>
             </div>
-          ))}
-          {cart.length === 0 && <p style={{ color: '#94a3b8' }}>Tap a product to add it to this purchase.</p>}
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20, marginTop: 12 }}><span>Total Cost</span><b style={{ color: '#16a34a' }}>N${total.toFixed(2)}</b></div>
-          <button onClick={receivePurchase} style={{ width: '100%', marginTop: 12, padding: 14, background: '#16a34a', color: 'white', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: '700', cursor: 'pointer' }}>Receive Stock</button>
-          <p style={{ fontSize: 12, color: '#64748b', textAlign: 'center' }}>This will increase stock + record cost.</p>
+          )}
         </div>
-        {selected && (
-          <div style={{ flex: 1, minWidth: 280, ...card }}>
-            <h3>{selected.purchase_number}</h3>
-            <p>Supplier: {selected.supplier_name}<br />Date: {new Date(selected.created_at).toLocaleString()}</p>
-            {items.map(i => <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{i.product_name} x {i.qty} @ N${i.cost}</span><b>N${Number(i.total).toFixed(2)}</b></div>)}
-            <hr /><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>Total</b><b>N${Number(selected.total).toFixed(2)}</b></div>
-            <button onClick={() => setSelected(null)} style={{ marginTop: 10 }}>Close</button>
-          </div>
-        )}
       </div>
+      <style>{`@media (max-width: 900px) { .purchases-grid { grid-template-columns: 1fr !important; } }`}</style>
     </div>
   )
 }
