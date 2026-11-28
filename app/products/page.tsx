@@ -31,26 +31,28 @@ export default function Products() {
   useEffect(() => { load() }, [])
 
   async function addProduct() {
-    if (!form.name.trim() || !form.price) { alert('Name + Selling price required'); return }
-    const { data: { user } } = await supabase.auth.getUser()
-    const { data: store } = await supabase.from('stores').select('id').eq('owner_id', user!.id).single()
-    setSaving(true)
-    const { error } = await supabase.from('products').insert({
-      store_id: store.id,
-      name: form.name.trim(),
-      category: form.category.trim() || 'General',
-      cost_price: Number(form.cost_price || 0),
-      price: Number(form.price),
-      stock: Number(form.stock || 0),
-      reorder_level: Number(form.reorder_level || 5),
-      supplier: form.supplier.trim() || null,
-    })
-    setSaving(false)
-    if (error) { alert(error.message); return }
-    setForm({ name: '', category: 'General', cost_price: '', price: '', stock: '', reorder_level: '5', supplier: '' })
-    setShowForm(false)
-    load()
-  }
+  if (!form.name.trim() || !form.price) { alert('Name + Selling price required'); return }
+  const { data: { user: authUser } } = await supabase.auth.getUser()
+  if (!authUser) return
+  const { data: store } = await supabase.from('stores').select('id').eq('owner_id', authUser.id).single()
+  if (!store) { alert('No store found. Create a store first.'); return }
+  setSaving(true)
+  const { error } = await supabase.from('products').insert({
+    store_id: store.id,
+    name: form.name.trim(),
+    category: form.category.trim() || 'General',
+    cost_price: Number(form.cost_price || 0),
+    price: Number(form.price),
+    stock: Number(form.stock || 0),
+    reorder_level: Number(form.reorder_level || 5),
+    supplier: form.supplier.trim() || null,
+  })
+  setSaving(false)
+  if (error) { alert(error.message); return }
+  setForm({ name: '', category: 'General', cost_price: '', price: '', stock: '', reorder_level: '5', supplier: '' })
+  setShowForm(false)
+  load()
+}
 
   async function adjustStock(id: string, delta: number) {
     const p = products.find(x => x.id === id)
