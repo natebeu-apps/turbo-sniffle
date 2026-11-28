@@ -1,4 +1,5 @@
 'use client'
+export const dynamic = 'force-dynamic'
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -158,7 +159,7 @@ export default function ShapTrackLanding() {
           <Link href="/login" style={{ color: 'white', fontSize: 14, fontWeight: '700' }}>Log in</Link>
           <a href="https://wa.me/264812315687" target="_blank" style={{ color: 'white', fontSize: 14, fontWeight: '700' }}>WhatsApp</a>
         </div>
-        <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 14 }}>© {new Date().getFullYear()} ShapTrack • Made in Namibia, for Africa</p>
+        <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 14 }}>© 2026 ShapTrack • Made in Namibia, for Africa</p>
       </footer>
     </div>
   )
