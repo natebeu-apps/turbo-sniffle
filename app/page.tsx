@@ -1,9 +1,4 @@
-'use client'
-export const dynamic = 'force-dynamic'
-import { useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
 
 const teal = '#008080'
 const dark = '#243B38'
@@ -11,14 +6,6 @@ const amber = '#E8A84B'
 const bg = '#F4EFE5'
 
 export default function ShapTrackLanding() {
-  const router = useRouter()
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace('/dashboard')
-    })
-  }, [router])
-
   const card = { background: 'white', borderRadius: 18, padding: 18, border: '1px solid #DCECE7' } as const
 
   return (
