@@ -4,35 +4,30 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const groups = [
+  { label: 'TODAY', links: [
+    { href: '/', label: 'Today' },
+    { href: '/reports/daily', label: 'Daily Summary' },
+  ]},
   { label: 'SELL', links: [
-    { href: '/', label: 'Dashboard' },
     { href: '/pos', label: 'Point of Sale' },
     { href: '/sales', label: 'Sales' },
     { href: '/shifts', label: 'Shifts' },
   ]},
-  { label: 'INVENTORY', links: [
+  { label: 'STOCK', links: [
     { href: '/products', label: 'Products' },
     { href: '/orders', label: 'Order List' },
     { href: '/purchases', label: 'Purchases' },
   ]},
-  { label: 'MONEY', links: [
+  { label: 'EXPENSES', links: [
     { href: '/expenses', label: 'Expenses' },
-    { href: '/reports/profit', label: 'Profit Report' },
-  ]},
-  { label: 'CUSTOMERS', links: [
-    { href: '/customers', label: 'Customers' },
   ]},
   { label: 'REPORTS', links: [
-    { href: '/reports/daily', label: 'Daily Summary' },
+    { href: '/reports/profit', label: 'Profit Report' },
   ]},
-]
-
-const bottomLinks = [
-  { href: '/', label: 'Dashboard', icon: '🏠' },
-  { href: '/pos', label: 'POS', icon: '🛒' },
-  { href: '/products', label: 'Products', icon: '📦' },
-  { href: '/customers', label: 'Customers', icon: '👥' },
-  { href: '/reports/daily', label: 'Daily', icon: '📊' },
+  { label: 'BUSINESS', links: [
+    { href: '/business', label: 'Business Profile' },
+    { href: '/customers', label: 'Customers' },
+  ]},
 ]
 
 export default function MobileNav() {
@@ -40,6 +35,15 @@ export default function MobileNav() {
   const pathname = usePathname()
 
   const linkStyle = (active: boolean) => ({ display: 'block', padding: '12px 14px', borderRadius: 10, background: active ? '#008080' : 'transparent', color: active ? 'white' : '#DCECE7', textDecoration: 'none', fontWeight: active ? '800' : '500', fontSize: 15 } as const)
+
+  // Bottom nav active logic - group pages together
+  const isToday = pathname === '/' || pathname === '/reports/daily'
+  const isSell = ['/pos', '/sales', '/shifts'].includes(pathname)
+  const isStock = ['/products', '/orders', '/purchases'].includes(pathname)
+  const isExpenses = pathname === '/expenses'
+  const isMore = ['/reports/profit', '/business', '/customers'].includes(pathname)
+
+  const bottomBtn = (active: boolean) => ({ display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 1, textDecoration: 'none', color: active ? '#008080' : '#64748b', fontWeight: active ? '800' : '600', fontSize: 11, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 0' })
 
   return (
     <>
@@ -69,15 +73,11 @@ export default function MobileNav() {
       {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
 
       <nav className="bottom-nav">
-        {bottomLinks.map(l => {
-          const active = pathname === l.href
-          return (
-            <Link key={l.href} href={l.href} className={active ? 'active' : ''} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-              <span style={{ fontSize: 18 }}>{l.icon}</span>
-              {l.label}
-            </Link>
-          )
-        })}
+        <Link href="/" style={bottomBtn(isToday)}><span style={{ fontSize: 18 }}>🏠</span>Today</Link>
+        <Link href="/pos" style={bottomBtn(isSell)}><span style={{ fontSize: 18 }}>🛒</span>Sell</Link>
+        <Link href="/products" style={bottomBtn(isStock)}><span style={{ fontSize: 18 }}>📦</span>Stock</Link>
+        <Link href="/expenses" style={bottomBtn(isExpenses)}><span style={{ fontSize: 18 }}>💸</span>Expenses</Link>
+        <button onClick={() => setOpen(true)} style={bottomBtn(isMore)}><span style={{ fontSize: 18 }}>☰</span>More</button>
       </nav>
     </>
   )
