@@ -57,8 +57,21 @@ useEffect(() => { load() }, [])
   async function addProduct(e: any) {
     e.preventDefault()
     if (!name) return alert('Please enter a name')
+
+    // Get MY store dynamically - not hardcoded
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return alert('Not logged in')
+
+    const { data: myStore } = await supabase
+      .from('stores')
+      .select('id')
+      .eq('owner_id', user.id)
+      .single()
+
+    if (!myStore) return alert('No store found')
+
     const { error } = await supabase.from('products').insert({
-      store_id: '84c7967f-66a2-4813-bfd6-997d849ab5a0',
+      store_id: myStore.id, // <- now dynamic
       name,
       category: category || 'General',
       barcode: barcode || null,

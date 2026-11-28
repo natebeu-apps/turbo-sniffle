@@ -59,15 +59,26 @@ export default function POSClient() {
   const todaySalesCount = 0
 
   async function checkout() {
-    if (cart.length === 0) return setMessage('Cart is empty. Tap a product to add it.')
-    if (payment === 'Cash' && cashNum > 0 && cashNum < total) return setMessage('Cash given is less than total.')
-    setLoading(true)
-    setMessage('')
+  // ... keep your existing validation lines here ...
+
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return setMessage('Not logged in')
+
+  const { data: myStore } = await supabase
+    .from('stores')
+    .select('id')
+    .eq('owner_id', user.id)
+    .single()
+
+  if (!myStore) return setMessage('No store found')
+
+  setLoading(true)
+  setMessage('')
 
     const itemsForDb = cart.map(i => ({ product_id: i.id, name: i.name, price: i.price, quantity: i.qty, qty: i.qty, total: i.price * i.qty }))
 
     const { data: sale, error } = await supabase.from('sales').insert([{
-      store_id: '84c7967f-66a2-4813-bfd6-997d849ab5a0',
+      store_id: myStore.id,
       total,
       payment_method: payment,
       status: 'completed',
@@ -85,7 +96,7 @@ export default function POSClient() {
     // Try sale_items table if you have it - ignore if it does not exist
     if (sale?.id) {
       await supabase.from('sale_items').insert(cart.map(i => ({
-        store_id: '84c7967f-66a2-4813-bfd6-997d849ab5a0',
+        store_id: myStore.id,
         sale_id: sale.id,
         product_id: i.id,
         name: i.name,
