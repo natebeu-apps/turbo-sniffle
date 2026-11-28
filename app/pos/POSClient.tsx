@@ -17,9 +17,18 @@ export default function POSClient() {
   const [discount, setDiscount] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
-  const [lastSale, setLastSale] = useState<{ total: number, change: number } | null>(null)
+  const [store, setStore] = useState<any>(null)
+  const [cashierName, setCashierName] = useState('')
+  const [lastSale, setLastSale] = useState<any>(null)
+  const [showReceipt, setShowReceipt] = useState(false)
 
   async function load() {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      setCashierName(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Owner')
+      const { data: s } = await supabase.from('stores').select('*').eq('owner_id', user.id).single()
+      setStore(s)
+    }
     const { data } = await supabase.from('products').select('*').order('name')
     setProducts(data || [])
   }
@@ -71,7 +80,10 @@ export default function POSClient() {
       const prod = products.find(p => p.id === item.id)
       if (prod) await supabase.from('products').update({ stock: Number(prod.stock || 0) - item.qty }).eq('id', item.id)
     }
-    setLastSale({ total, change }); setCart([]); setCashGiven(''); setDiscount(''); setLoading(false); setMessage('Sale completed'); load()
+    // NEW: Save full receipt data and show it
+    setLastSale({ ...sale, items: itemsForDb, cash_given: cashNum, change_given: change, payment_method: payment, discount: discountAmt })
+    setShowReceipt(true)
+    setCart([]); setCashGiven(''); setDiscount(''); setLoading(false); setMessage('Sale completed'); load()
   }
 
   function holdSale() {
@@ -87,6 +99,17 @@ export default function POSClient() {
     localStorage.setItem('held_sales', JSON.stringify(held.slice(0, -1))); setMessage('Held sale restored.')
   }
 
+  function printReceipt() { window.print() }
+  function whatsappReceipt() {
+    if (!lastSale) return
+    const text = `Thank you for shopping at ${store?.name || 'My Shop'}!\nReceipt: INV-${String(lastSale.id).slice(0,8).toUpperCase()}\nTotal: N$${Number(lastSale.total).toFixed(2)}\nPayment: ${lastSale.payment_method}\n${store?.phone ? 'Tel: ' + store.phone : ''}`
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+  }
+
+  // Receipt math - VAT 15% inclusive
+  const receiptSubtotal = lastSale ? Number(lastSale.total) / 1.15 : 0
+  const receiptVat = lastSale ? Number(lastSale.total) - receiptSubtotal : 0
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
@@ -98,7 +121,7 @@ export default function POSClient() {
       </div>
 
       {message && <div style={{ marginTop: 12, padding: '12px 16px', borderRadius: 12, background: message.includes('failed') || message.includes('less') ? '#fef2f2' : '#DCECE7', border: '1px solid #DCECE7', fontSize: 14 }}>{message}</div>}
-      {lastSale && <div style={{ marginTop: 12, padding: '16px', borderRadius: 12, background: '#008080', color: 'white', fontWeight: '800' }}>Paid N${lastSale.total.toFixed(2)} - Change to give: N${lastSale.change.toFixed(2)}</div>}
+      {lastSale && !showReceipt && <div style={{ marginTop: 12, padding: '16px', borderRadius: 12, background: '#008080', color: 'white', fontWeight: '800', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span>Paid N${Number(lastSale.total).toFixed(2)} - Change: N${Number(lastSale.change_given || 0).toFixed(2)}</span><button onClick={() => setShowReceipt(true)} style={{ background: 'white', color: '#008080', border: 'none', borderRadius: 999, padding: '8px 14px', fontWeight: '800', cursor: 'pointer' }}>View Receipt</button></div>}
 
       <div className="pos-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 16, marginTop: 14, alignItems: 'start' }}>
         <div>
@@ -108,7 +131,6 @@ export default function POSClient() {
               <button key={c} onClick={() => setCategory(c)} style={{ padding: '9px 14px', borderRadius: 999, border: '1px solid #DCECE7', background: category === c ? '#008080' : 'white', color: category === c ? 'white' : '#243B38', fontWeight: '700', cursor: 'pointer', fontSize: 13 }}>{c}</button>
             ))}
           </div>
-
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginTop: 14 }}>
             {filtered.map(p => (
               <button key={p.id} onClick={() => addToCart(p)} style={{ ...card, textAlign: 'left', cursor: 'pointer', opacity: Number(p.stock || 0) <= 0 ? 0.5 : 1, padding: 14 }}>
@@ -140,7 +162,6 @@ export default function POSClient() {
               <button onClick={() => removeItem(i.id)} style={{ border: 'none', background: 'none', color: '#dc2626', cursor: 'pointer', fontSize: 13 }}>✕</button>
             </div>
           ))}
-
           <div style={{ marginTop: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: 14 }}><span>Subtotal</span><b>N${subtotal.toFixed(2)}</b></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', fontSize: 14 }}>
@@ -148,13 +169,11 @@ export default function POSClient() {
               <input type="number" value={discount} onChange={e => setDiscount(e.target.value)} placeholder="0" style={{ width: 90, padding: '8px', borderRadius: 8, border: '1px solid #DCECE7', textAlign: 'right' }} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderRadius: 12, background: '#E8A84B', marginTop: 8, fontSize: 17 }}><span>Total Payable</span><b>N${total.toFixed(2)}</b></div>
-
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               {['Cash', 'Card', 'Transfer'].map(m => (
                 <button key={m} onClick={() => setPayment(m)} style={{ flex: 1, padding: '11px', borderRadius: 999, border: '1px solid #DCECE7', background: payment === m ? '#243B38' : 'white', color: payment === m ? 'white' : '#243B38', fontWeight: '700', cursor: 'pointer', fontSize: 13 }}>{m}</button>
               ))}
             </div>
-
             {payment === 'Cash' && (
               <div style={{ marginTop: 12 }}>
                 <label style={{ fontSize: 13, color: '#64748b', fontWeight: '700' }}>Cash Given N$</label>
@@ -162,7 +181,6 @@ export default function POSClient() {
                 {cashNum > 0 && <div style={{ marginTop: 8, fontWeight: '800' }}>Change: N${change.toFixed(2)}</div>}
               </div>
             )}
-
             <button onClick={checkout} disabled={loading || cart.length === 0} style={{ width: '100%', padding: '16px', borderRadius: 12, background: '#008080', color: 'white', fontWeight: '800', fontSize: 17, border: 'none', cursor: 'pointer', marginTop: 14, opacity: cart.length === 0 ? 0.5 : 1 }}>{loading ? 'Processing...' : `Pay Now - N$${total.toFixed(2)}`}</button>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <button onClick={holdSale} style={{ flex: 1, padding: '11px', borderRadius: 999, border: '1px solid #DCECE7', background: 'white', fontWeight: '700', cursor: 'pointer', fontSize: 13 }}>Hold Sale</button>
@@ -171,7 +189,60 @@ export default function POSClient() {
           </div>
         </div>
       </div>
-      <style>{`@media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr !important; } .pos-grid > div:last-child { position: static !important; } }`}</style>
+
+      {/* RECEIPT MODAL */}
+      {showReceipt && lastSale && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflowY: 'auto', padding: 16 }}>
+          <div style={{ background: 'white', borderRadius: 16, width: '100%', maxWidth: 420, padding: 16 }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>Receipt</h3>
+              <button onClick={() => setShowReceipt(false)} style={{ border: 'none', background: '#F4EFE5', borderRadius: 999, width: 32, height: 32, cursor: 'pointer' }}>✕</button>
+            </div>
+            <div id="receipt-print" style={{ background: 'white', color: '#111', padding: 12, fontFamily: 'monospace', fontSize: 13 }}>
+              <div style={{ textAlign: 'center' }}>
+                <h2 style={{ margin: 0, fontFamily: 'sans-serif', fontSize: 20 }}>{store?.name || 'My Shop'}</h2>
+                <div>{store?.address || ''}</div>
+                <div>Tel: {store?.phone || ''} {store?.email ? `• ${store.email}` : ''}</div>
+                {store?.vat_number && <div>VAT No: {store.vat_number}</div>}
+                <div>----------------------------------------</div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Receipt:</span><b>INV-{String(lastSale.id).slice(0, 8).toUpperCase()}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Date:</span><span>{new Date(lastSale.created_at).toLocaleString()}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Cashier:</span><span>{cashierName}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Payment:</span><span>{lastSale.payment_method}</span></div>
+              <div>----------------------------------------</div>
+              {(lastSale.items || []).map((it: any, i: number) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
+                  <span>{it.name} x{it.quantity}</span>
+                  <span>N${(Number(it.price) * Number(it.quantity)).toFixed(2)}</span>
+                </div>
+              ))}
+              <div>----------------------------------------</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>N${(Number(lastSale.total) + Number(lastSale.discount || 0)).toFixed(2)}</span></div>
+              {Number(lastSale.discount || 0) > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Discount</span><span>-N${Number(lastSale.discount).toFixed(2)}</span></div>}
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Ex VAT (15%)</span><span>N${receiptSubtotal.toFixed(2)}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>VAT 15%</span><span>N${receiptVat.toFixed(2)}</span></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: '800', fontSize: 16, marginTop: 6 }}><span>TOTAL</span><span>N${Number(lastSale.total).toFixed(2)}</span></div>
+              {lastSale.payment_method === 'Cash' && (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}><span>Cash Given</span><span>N${Number(lastSale.cash_given || 0).toFixed(2)}</span></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Change</span><span>N${Number(lastSale.change_given || 0).toFixed(2)}</span></div>
+                </>
+              )}
+              <div style={{ textAlign: 'center', marginTop: 14, fontFamily: 'sans-serif' }}>
+                <div>Thank you for shopping with us!</div>
+                <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>Goods sold are not refundable without this receipt</div>
+              </div>
+            </div>
+            <div className="no-print" style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+              <button onClick={printReceipt} style={{ flex: 1, background: '#243B38', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontWeight: '800' }}>🖨️ Print / PDF</button>
+              <button onClick={whatsappReceipt} style={{ flex: 1, background: '#008080', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontWeight: '800' }}>WhatsApp</button>
+              <button onClick={() => setShowReceipt(false)} style={{ flex: 1, background: 'white', border: '1px solid #DCECE7', borderRadius: 10, padding: '12px', fontWeight: '700' }}>Done</button>
+            </div>
+          </div>
+        </div>
+      )}
+      <style>{`@media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr !important; } .pos-grid > div:last-child { position: static !important; } } @media print { body * { visibility: hidden; } #receipt-print, #receipt-print * { visibility: visible; } #receipt-print { position: absolute; left: 0; top: 0; width: 100%; } .no-print { display: none !important; } }`}</style>
     </div>
   )
 }
