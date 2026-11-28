@@ -54,7 +54,7 @@ export default function MobileNav() {
 
   const linkStyle = (active: boolean) => ({ display: 'block', padding: '12px 14px', borderRadius: 10, background: active ? '#008080' : 'transparent', color: active ? 'white' : '#DCECE7', textDecoration: 'none', fontWeight: active ? '800' : '500', fontSize: 15 } as const)
 
-  const isToday = pathname === '/' || pathname === '/reports/daily'
+  const isToday = pathname === '/dashboard' || pathname === '/reports/daily'
   const isSell = ['/pos', '/sales', '/shifts'].includes(pathname)
   const isStock = ['/products', '/orders', '/purchases'].includes(pathname)
   const isExpenses = pathname === '/expenses'
@@ -117,7 +117,7 @@ export default function MobileNav() {
       {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
 
       <nav className="bottom-nav">
-        <Link href="/" style={bottomBtn(isToday)}><span style={{ fontSize: 20, lineHeight: 1 }}>🏠</span><span>Today</span></Link>
+        <Link href="/dashboard" style={bottomBtn(isToday)}><span style={{ fontSize: 20, lineHeight: 1 }}>🏠</span><span>Today</span></Link>
         <Link href="/pos" style={bottomBtn(isSell)}><span style={{ fontSize: 20, lineHeight: 1 }}>🛒</span><span>Sell</span></Link>
         <Link href="/products" style={bottomBtn(isStock)}><span style={{ fontSize: 20, lineHeight: 1 }}>📦</span><span>Stock</span></Link>
         <Link href="/expenses" style={bottomBtn(isExpenses)}><span style={{ fontSize: 20, lineHeight: 1 }}>💸</span><span>Expenses</span></Link>
