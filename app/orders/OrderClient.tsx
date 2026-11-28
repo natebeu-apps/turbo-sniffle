@@ -64,6 +64,29 @@ export default function OrderClient() {
       <h1 style={{ fontSize: 28, margin: 0 }}>Order List - Low Stock</h1>
       <p style={{ color: '#64748b' }}>Everything at or below its reorder level. Set how many to order, then generate a PO.</p>
 
+      {/* NEW: PO PREVIEW - what supplier will see */}
+      <div style={{ ...card, marginTop: 16, background: '#F4EFE5' }}>
+        <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>PO PREVIEW - What your supplier will see</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, fontSize: 13, fontFamily: 'monospace' }}>
+          <div>
+            <b style={{ fontFamily: 'sans-serif' }}>FROM:</b><br />
+            {store?.name || 'My Shop'}<br />
+            {store?.address || 'No address saved - add it in Business'}<br />
+            Tel: {store?.phone || 'No phone saved'}<br />
+            {store?.vat_number ? `VAT: ${store.vat_number}` : 'No VAT saved'}
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <b style={{ fontFamily: 'sans-serif' }}>TO:</b><br />
+            {selectedSupplier}<br />
+            Date: {new Date().toLocaleDateString()}<br />
+            Items: {poItems.length} • Total: N${poTotal.toFixed(2)}
+          </div>
+        </div>
+        {(!store?.address || !store?.phone) && (
+          <p style={{ margin: '10px 0 0', fontSize: 12, color: '#b45309' }}>⚠️ Add your address + phone in Business page so your PO looks professional.</p>
+        )}
+      </div>
+
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         <button onClick={openPO} style={{ padding: '12px 18px', borderRadius: 999, background: '#008080', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>📄 Generate PO</button>
         <button onClick={copyList} style={{ padding: '12px 18px', borderRadius: 999, background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>{copied ? 'Copied!' : 'Copy List'}</button>
@@ -97,7 +120,6 @@ export default function OrderClient() {
         })}
       </div>
 
-      {/* PO MODAL */}
       {showPO && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflowY: 'auto', padding: 16 }}>
           <div style={{ background: 'white', borderRadius: 16, width: '100%', maxWidth: 480, padding: 18 }}>

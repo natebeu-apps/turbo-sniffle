@@ -62,7 +62,6 @@ export default function Business() {
         <p style={{ color: '#64748b', fontSize: 14, margin: 0 }}>Email: {userEmail}</p>
       </div>
 
-      {/* SHOP DETAILS - for Receipts & POs */}
       <div style={{ ...card, marginTop: 12 }}>
         <h3 style={{ margin: '0 0 4px', fontSize: 16 }}>Shop Details - for Receipts & POs</h3>
         <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 12px' }}>These show on every receipt + PO. Fill them once.</p>
@@ -71,17 +70,14 @@ export default function Business() {
           Address
           <input style={{ ...input, marginTop: 4 }} placeholder="e.g. 123 Independence Ave, Windhoek" value={address} onChange={e => setAddress(e.target.value)} />
         </label>
-
         <label style={{ fontSize: 13, fontWeight: '700', display: 'block', marginBottom: 8 }}>
           Phone
           <input style={{ ...input, marginTop: 4 }} placeholder="e.g. +264 81 123 4567" value={phone} onChange={e => setPhone(e.target.value)} />
         </label>
-
         <label style={{ fontSize: 13, fontWeight: '700', display: 'block', marginBottom: 8 }}>
           Shop Email
           <input style={{ ...input, marginTop: 4 }} placeholder="e.g. shop@email.com" value={email} onChange={e => setEmail(e.target.value)} />
         </label>
-
         <label style={{ fontSize: 13, fontWeight: '700', display: 'block', marginBottom: 12 }}>
           VAT / TIN Number <span style={{ fontWeight: '400', color: '#64748b' }}>(optional)</span>
           <input style={{ ...input, marginTop: 4 }} placeholder="e.g. VAT 123456" value={vatNumber} onChange={e => setVatNumber(e.target.value)} />
@@ -92,7 +88,7 @@ export default function Business() {
         </button>
         {savedMsg && <p style={{ color: '#008080', fontSize: 13, fontWeight: '700', margin: '8px 0 0', textAlign: 'center' }}>{savedMsg}</p>}
 
-        {/* Live preview - so you see what receipt will look like */}
+        {/* RECEIPT PREVIEW */}
         <div style={{ background: '#F4EFE5', borderRadius: 10, padding: '12px', marginTop: 12, fontSize: 13, fontFamily: 'monospace' }}>
           <b style={{ fontFamily: 'sans-serif' }}>RECEIPT PREVIEW:</b><br />
           {store?.name || 'My Shop'}<br />
