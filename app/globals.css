@@ -37,3 +37,12 @@ input, select { font-size: 16px; }
   h1 { font-size: 22px !important; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
 }
+
+/* Desktop: make room for permanent sidebar */
+@media (min-width: 900px) {
+  main {
+    margin-left: 260px !important;
+    width: calc(100% - 260px) !important;
+    max-width: none !important;
+  }
+}

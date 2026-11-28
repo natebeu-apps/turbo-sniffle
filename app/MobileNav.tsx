@@ -60,9 +60,8 @@ export default function MobileNav() {
   const isExpenses = pathname === '/expenses'
   const isMore = ['/reports/profit', '/business', '/customers'].includes(pathname)
 
-  // FIXED: equal width, centered, no cramming
   const bottomBtn = (active: boolean) => ({
-    flex: '1 1 0', // <-- every tab gets EXACTLY 20% width
+    flex: '1 1 0',
     display: 'flex', flexDirection: 'column' as const,
     alignItems: 'center', justifyContent: 'center',
     gap: 2, textDecoration: 'none',
@@ -90,7 +89,6 @@ export default function MobileNav() {
           <button onClick={() => setOpen(false)} className="close-btn" aria-label="Close menu">✕</button>
         </div>
 
-        {/* Logged in as */}
         {userEmail && (
           <div style={{ margin: '0 12px 8px', padding: '10px 12px', background: 'rgba(255,255,255,0.08)', borderRadius: 10, fontSize: 13, color: '#DCECE7', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             Logged in as<br /><b style={{ color: 'white' }}>{userEmail}</b>
@@ -108,7 +106,6 @@ export default function MobileNav() {
             </div>
           ))}
 
-          {/* LOG IN / LOG OUT IN MENU */}
           <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.15)' }}>
             {userEmail ? (
               <button onClick={handleLogout} style={{ width: '100%', padding: '13px', borderRadius: 10, background: 'white', color: '#dc2626', fontWeight: '800', border: 'none', cursor: 'pointer', fontSize: 14 }}>Log out</button>
@@ -120,7 +117,6 @@ export default function MobileNav() {
       </aside>
       {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
 
-      {/* FIXED BOTTOM NAV - CENTERED */}
       <nav className="bottom-nav bottom-nav-fixed">
         <Link href="/" style={bottomBtn(isToday)}><span style={{ fontSize: 20, lineHeight: 1 }}>🏠</span><span>Today</span></Link>
         <Link href="/pos" style={bottomBtn(isSell)}><span style={{ fontSize: 20, lineHeight: 1 }}>🛒</span><span>Sell</span></Link>
@@ -128,6 +124,7 @@ export default function MobileNav() {
         <Link href="/expenses" style={bottomBtn(isExpenses)}><span style={{ fontSize: 20, lineHeight: 1 }}>💸</span><span>Expenses</span></Link>
         <button onClick={() => setOpen(true)} style={bottomBtn(isMore)}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span>More</span></button>
       </nav>
+
       <style>{`
         .bottom-nav-fixed {
           position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -136,18 +133,29 @@ export default function MobileNav() {
           padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
           height: 64; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
-        /* DESKTOP: hide bottom bar + topbar, show sidebar */
+        /* DESKTOP: sidebar permanent, body shifts right, no overlap */
         @media (min-width: 900px) {
+          body { padding-left: 260px !important; padding-bottom: 0 !important; }
           .bottom-nav-fixed { display: none !important; }
           .mobile-topbar { display: none !important; }
-          .sidebar { transform: none !important; position: fixed !important; left: 0; top: 0; bottom: 0; }
+          .sidebar {
+            transform: none !important;
+            position: fixed !important;
+            left: 0; top: 0; bottom: 0;
+            width: 260px !important;
+            height: 100vh !important;
+            overflow-y: auto !important;
+            z-index: 30;
+          }
+          .sidebar .close-btn { display: none !important; }
           .sidebar-backdrop { display: none !important; }
         }
-        /* MOBILE: hide bottom bar overlap fix - add space at bottom */
+        /* MOBILE: overlay sidebar, bottom bar visible */
         @media (max-width: 899px) {
-          body { padding-bottom: 72px; }
+          body { padding-bottom: 72px; padding-left: 0 !important; }
+          .sidebar { overflow-y: auto; height: 100vh; }
         }
-    `}</style>
+      `}</style>
     </>
   )
 }
