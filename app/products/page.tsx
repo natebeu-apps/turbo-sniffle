@@ -17,17 +17,25 @@ export default function Products() {
   const [saving, setSaving] = useState(false)
 
   async function load() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-    const { data: store } = await supabase.from('stores').select('id').eq('owner_id', user.id).single()
-    if (!store) return
-    const { data: p } = await supabase.from('products').select('*').eq('store_id', store.id).order('name')
-    setProducts(p || [])
-    const { data: pu } = await supabase.from('purchases').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(50)
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return
+  const { data: store } = await supabase.from('stores').select('id').eq('owner_id', user.id).single()
+  if (!store) return
+  const { data: p } = await supabase.from('products').select('*').eq('store_id', store.id).order('name')
+  setProducts(p || [])
+
+  // Purchases: try purchase_items first (line items), fall back to purchases table
+  const { data: pi } = await supabase.from('purchase_items').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200)
+  if (pi && pi.length > 0) {
+    setPurchases(pi)
+  } else {
+    const { data: pu } = await supabase.from('purchases').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200)
     setPurchases(pu || [])
-    const { data: si } = await supabase.from('sale_items').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(100)
-    setSalesItems(si || [])
   }
+
+  const { data: si } = await supabase.from('sale_items').select('*').eq('store_id', store.id).order('created_at', { ascending: false }).limit(500)
+  setSalesItems(si || [])
+}
   useEffect(() => { load() }, [])
 
   async function addProduct() {
@@ -78,10 +86,18 @@ export default function Products() {
   const lowStock = products.filter(p => Number(p.stock || 0) <= Number(p.reorder_level ?? 5))
 
   // Stock movements: Purchases = IN, Sales = OUT
-  const movements = [
-    ...purchases.map(pu => ({ type: 'IN', date: pu.created_at, name: pu.product_name || pu.name || 'Purchase', qty: Number(pu.quantity || 0), note: pu.supplier || '' })),
-    ...salesItems.map(si => ({ type: 'OUT', date: si.created_at, name: si.name || 'Sale', qty: Number(si.quantity || 1), note: '' })),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10)
+// Handles both column names: quantity / qty, product_name / name / product_id
+const getQty = (r: any) => Number(r.quantity ?? r.qty ?? 0)
+const getName = (r: any) => r.product_name || r.name || r.product_id || 'Item'
+
+const totalPurchased = purchases.reduce((a, pu) => a + getQty(pu), 0)
+const totalSold = salesItems.reduce((a, si) => a + getQty(si), 0)
+const totalOnHand = products.reduce((a, p) => a + Number(p.stock || 0), 0)
+
+const movements = [
+  ...purchases.map(pu => ({ type: 'IN', date: pu.created_at, name: getName(pu), qty: getQty(pu), note: pu.supplier || '' })),
+  ...salesItems.map(si => ({ type: 'OUT', date: si.created_at, name: getName(si), qty: getQty(si), note: '' })),
+].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 10)
 
   return (
     <div style={{ color: '#243B38' }}>
@@ -173,21 +189,42 @@ export default function Products() {
       </div>
 
       {/* STOCK IN / OUT - spec requirement */}
-      <div style={{ ...card, marginTop: 12 }}>
-        <h3 style={{ margin: '0 0 8px' }}>Stock Movements - In & Out</h3>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 10px' }}>IN = Purchases • OUT = Sales</p>
-        {movements.length === 0 && <p style={{ color: '#94a3b8', fontSize: 14 }}>No movements yet.</p>}
-        {movements.map((m, i) => (
-          <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #F4EFE5', fontSize: 13 }}>
-            <span><b style={{ color: m.type === 'IN' ? '#008080' : '#dc2626' }}>{m.type}</b> {m.name} <span style={{ color: '#94a3b8' }}>{new Date(m.date).toLocaleDateString()}</span></span>
-            <b>{m.type === 'IN' ? '+' : '-'}{m.qty}</b>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-          <Link href="/purchases" style={{ flex: 1, background: '#243B38', color: 'white', textAlign: 'center', padding: '11px', borderRadius: 10, textDecoration: 'none', fontWeight: '700', fontSize: 13 }}>+ Record Stock In</Link>
-          <Link href="/pos" style={{ flex: 1, background: 'white', border: '1px solid #DCECE7', color: '#243B38', textAlign: 'center', padding: '11px', borderRadius: 10, textDecoration: 'none', fontWeight: '700', fontSize: 13 }}>Record Stock Out → POS</Link>
-        </div>
-      </div>
+      {/* STOCK IN / OUT - spec requirement */}
+<div style={{ ...card, marginTop: 12 }}>
+  <h3 style={{ margin: '0 0 8px' }}>Stock Movements - In & Out</h3>
+  <p style={{ color: '#64748b', fontSize: 13, margin: '0 0 10px' }}>IN = Purchases • OUT = Sales</p>
+
+  {/* TOTALS - Purchased / Sold / On Hand */}
+  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 12 }}>
+    <div style={{ background: '#F0FDF9', borderRadius: 12, padding: '12px', textAlign: 'center' }}>
+      <small style={{ color: '#64748b', fontWeight: '700', fontSize: 11 }}>STOCK PURCHASED</small>
+      <h2 style={{ margin: '4px 0 0', fontSize: 20, color: '#008080' }}>+{totalPurchased}</h2>
+      <small style={{ color: '#64748b', fontSize: 11 }}>units in</small>
+    </div>
+    <div style={{ background: '#FEF2F2', borderRadius: 12, padding: '12px', textAlign: 'center' }}>
+      <small style={{ color: '#64748b', fontWeight: '700', fontSize: 11 }}>STOCK SOLD</small>
+      <h2 style={{ margin: '4px 0 0', fontSize: 20, color: '#dc2626' }}>-{totalSold}</h2>
+      <small style={{ color: '#64748b', fontSize: 11 }}>units out</small>
+    </div>
+    <div style={{ background: '#F4EFE5', borderRadius: 12, padding: '12px', textAlign: 'center' }}>
+      <small style={{ color: '#64748b', fontWeight: '700', fontSize: 11 }}>STOCK ON HAND</small>
+      <h2 style={{ margin: '4px 0 0', fontSize: 20 }}>{totalOnHand}</h2>
+      <small style={{ color: '#64748b', fontSize: 11 }}>current stock</small>
+    </div>
+  </div>
+
+  {movements.length === 0 && <p style={{ color: '#94a3b8', fontSize: 14 }}>No movements yet.</p>}
+  {movements.map((m, i) => (
+    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #F4EFE5', fontSize: 13 }}>
+      <span><b style={{ color: m.type === 'IN' ? '#008080' : '#dc2626' }}>{m.type}</b> {m.name} <span style={{ color: '#94a3b8' }}>{new Date(m.date).toLocaleDateString()}</span></span>
+      <b>{m.type === 'IN' ? '+' : '-'}{m.qty}</b>
+    </div>
+  ))}
+  <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+    <Link href="/purchases" style={{ flex: 1, background: '#243B38', color: 'white', textAlign: 'center', padding: '11px', borderRadius: 10, textDecoration: 'none', fontWeight: '700', fontSize: 13 }}>+ Record Stock In</Link>
+    <Link href="/pos" style={{ flex: 1, background: 'white', border: '1px solid #DCECE7', color: '#243B38', textAlign: 'center', padding: '11px', borderRadius: 10, textDecoration: 'none', fontWeight: '700', fontSize: 13 }}>Record Stock Out → POS</Link>
+  </div>
+</div>
     </div>
   )
 }
