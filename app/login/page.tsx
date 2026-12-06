@@ -12,10 +12,11 @@ export default function Login() {
   const router = useRouter()
 
   async function handleLogin() {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) { setMsg(error.message); return }
-    router.push('/')
-  }
+  setMsg('')
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) { setMsg(error.message); return }
+  router.push('/dashboard')
+}
 
   async function handleForgot() {
     if (!email) { setMsg('Enter your email first, then click Send reset email'); return }

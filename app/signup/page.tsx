@@ -26,7 +26,7 @@ export default function Signup() {
     })
     if (storeError) { setMsg(storeError.message); return }
 
-    router.push('/')
+    router.push('/dashboard')
   }
 
   return (
