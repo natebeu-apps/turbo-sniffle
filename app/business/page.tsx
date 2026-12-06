@@ -50,6 +50,9 @@ export default function Business() {
     setTimeout(() => setSavedMsg(''), 3000)
   }
 
+  const shopName = store?.name || 'My Shop'
+  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+
   return (
     <div style={{ color: '#243B38' }}>
       <h1 style={{ fontSize: 22, margin: 0 }}>Business</h1>
@@ -57,7 +60,7 @@ export default function Business() {
 
       <div style={{ ...card, marginTop: 14 }}>
         <small style={{ color: '#64748b', fontWeight: '700', fontSize: 12 }}>STORE</small>
-        <h2 style={{ margin: '4px 0', fontSize: 20 }}>{store?.name || 'My Shop'}</h2>
+        <h2 style={{ margin: '4px 0', fontSize: 20 }}>{shopName}</h2>
         <p style={{ color: '#64748b', fontSize: 14, margin: '4px 0' }}>Owner: {userName || '—'}</p>
         <p style={{ color: '#64748b', fontSize: 14, margin: 0 }}>Email: {userEmail}</p>
       </div>
@@ -91,10 +94,51 @@ export default function Business() {
         {/* RECEIPT PREVIEW */}
         <div style={{ background: '#F4EFE5', borderRadius: 10, padding: '12px', marginTop: 12, fontSize: 13, fontFamily: 'monospace' }}>
           <b style={{ fontFamily: 'sans-serif' }}>RECEIPT PREVIEW:</b><br />
-          {store?.name || 'My Shop'}<br />
+          {shopName}<br />
           {address || 'Your address will show here'}<br />
           Tel: {phone || 'Your phone'} {email ? `• ${email}` : ''}<br />
           {vatNumber && <>VAT No: {vatNumber}<br /></>}
+        </div>
+
+        {/* PO PREVIEW - NEW */}
+        <div style={{ background: 'white', border: '1px solid #DCECE7', borderRadius: 10, padding: '14px', marginTop: 12, fontSize: 13 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div>
+              <b style={{ fontSize: 16 }}>PURCHASE ORDER</b><br />
+              <span style={{ color: '#64748b' }}>PO No: PO-001</span><br />
+              <span style={{ color: '#64748b' }}>Date: {today}</span>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <b>{shopName}</b><br />
+              <span style={{ color: '#64748b' }}>{address || 'Your address will show here'}</span><br />
+              <span style={{ color: '#64748b' }}>Tel: {phone || 'Your phone'}{email ? ` • ${email}` : ''}</span><br />
+              {vatNumber && <span style={{ color: '#64748b' }}>VAT No: {vatNumber}</span>}
+            </div>
+          </div>
+          <div style={{ borderTop: '1px dashed #DCECE7', margin: '12px 0', paddingTop: 8, color: '#64748b' }}>
+            <b style={{ color: '#243B38' }}>Supplier:</b> Your supplier name will show here<br />
+            <b style={{ color: '#243B38' }}>Deliver to:</b> {address || 'Your shop address'}
+          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid #DCECE7', textAlign: 'left', color: '#64748b' }}>
+                <th style={{ padding: '6px 0' }}>Item</th>
+                <th style={{ padding: '6px 0', textAlign: 'center' }}>Qty</th>
+                <th style={{ padding: '6px 0', textAlign: 'right' }}>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style={{ borderBottom: '1px solid #F4EFE5' }}>
+                <td style={{ padding: '6px 0' }}>Example Product</td>
+                <td style={{ padding: '6px 0', textAlign: 'center' }}>10</td>
+                <td style={{ padding: '6px 0', textAlign: 'right' }}>N$ 250.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontWeight: '800' }}>
+            <span>TOTAL</span><span>N$ 250.00</span>
+          </div>
+          <p style={{ color: '#94a3b8', fontSize: 11, margin: '10px 0 0', textAlign: 'center' }}>PO PREVIEW - this is how your suppliers will see it</p>
         </div>
       </div>
 

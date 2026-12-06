@@ -33,15 +33,38 @@ export default function OrderClient() {
   const poTotal = poItems.reduce((a, p) => a + Number(p.cost_price || p.price || 0) * p.orderQty, 0)
 
   function setQty(id: string, qty: number) { setToOrder(prev => ({ ...prev, [id]: qty })) }
+
+  function getPoNumber() {
+    if (poNumber) return poNumber
+    const n = `PO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`
+    setPoNumber(n)
+    return n
+  }
+
   function openPO() {
     if (poItems.length === 0) return alert('No items to order')
-    setPoNumber(`PO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`)
+    getPoNumber()
     setShowPO(true)
   }
+
+  // FIXED: Full PO text - same as the printed PO, with shop header
   function orderText() {
-    const lines = poItems.map(p => `- ${p.name} - Need ${p.orderQty} - In stock ${p.stock} - Supplier ${p.supplier || 'Unknown'}`)
-    return `ORDER LIST - ${new Date().toLocaleDateString()}\n\n${lines.join('\n')}`
+    const num = getPoNumber()
+    const lines = poItems.map(p => `- ${p.name} x ${p.orderQty} @ N$${Number(p.cost_price || 0).toFixed(2)} = N$${(Number(p.cost_price || 0) * p.orderQty).toFixed(2)}`)
+    return `*PURCHASE ORDER - ${num}*\n` +
+      `From: ${store?.name || 'My Shop'}\n` +
+      `${store?.address || ''}\n` +
+      `Tel: ${store?.phone || ''}${store?.email ? ` • ${store?.email}` : ''}\n` +
+      `${store?.vat_number ? `VAT: ${store?.vat_number}\n` : ''}` +
+      `\nTo: ${selectedSupplier}\n` +
+      `Date: ${new Date().toLocaleDateString()}\n` +
+      `Expected: ${expectedDate || 'ASAP'}\n` +
+      `${poNotes ? `Notes: ${poNotes}\n` : ''}` +
+      `\n${lines.join('\n')}\n` +
+      `\n*TOTAL: N$${poTotal.toFixed(2)}*\n` +
+      `Please confirm. Thank you!`
   }
+
   function copyList() { navigator.clipboard.writeText(orderText()); setCopied(true); setTimeout(() => setCopied(false), 2000) }
   function whatsappList() { window.open(`https://wa.me/?text=${encodeURIComponent(orderText())}`, '_blank') }
 
@@ -64,7 +87,7 @@ export default function OrderClient() {
       <h1 style={{ fontSize: 28, margin: 0 }}>Order List - Low Stock</h1>
       <p style={{ color: '#64748b' }}>Everything at or below its reorder level. Set how many to order, then generate a PO.</p>
 
-      {/* NEW: PO PREVIEW - what supplier will see */}
+      {/* PO PREVIEW - what supplier will see */}
       <div style={{ ...card, marginTop: 16, background: '#F4EFE5' }}>
         <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>PO PREVIEW - What your supplier will see</h3>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, fontSize: 13, fontFamily: 'monospace' }}>
@@ -72,7 +95,7 @@ export default function OrderClient() {
             <b style={{ fontFamily: 'sans-serif' }}>FROM:</b><br />
             {store?.name || 'My Shop'}<br />
             {store?.address || 'No address saved - add it in Business'}<br />
-            Tel: {store?.phone || 'No phone saved'}<br />
+            Tel: {store?.phone || 'No phone saved'}{store?.email ? ` • ${store?.email}` : ''}<br />
             {store?.vat_number ? `VAT: ${store.vat_number}` : 'No VAT saved'}
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -89,8 +112,8 @@ export default function OrderClient() {
 
       <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         <button onClick={openPO} style={{ padding: '12px 18px', borderRadius: 999, background: '#008080', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>📄 Generate PO</button>
-        <button onClick={copyList} style={{ padding: '12px 18px', borderRadius: 999, background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>{copied ? 'Copied!' : 'Copy List'}</button>
-        <button onClick={whatsappList} style={{ padding: '12px 18px', borderRadius: 999, background: 'white', color: '#243B38', fontWeight: '700', border: '1px solid #DCECE7', cursor: 'pointer' }}>Send on WhatsApp</button>
+        <button onClick={copyList} style={{ padding: '12px 18px', borderRadius: 999, background: '#243B38', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>{copied ? 'Copied!' : 'Copy PO'}</button>
+        <button onClick={whatsappList} style={{ padding: '12px 18px', borderRadius: 999, background: '#25D366', color: 'white', fontWeight: '700', border: 'none', cursor: 'pointer' }}>💬 Send PO on WhatsApp</button>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
@@ -137,7 +160,7 @@ export default function OrderClient() {
                 <div style={{ fontWeight: '800', marginTop: 4 }}>{poNumber}</div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-                <div><b>FROM:</b><br />{store?.name || 'My Shop'}<br />{store?.address || ''}<br />Tel: {store?.phone || ''}<br />{store?.vat_number ? `VAT: ${store.vat_number}` : ''}</div>
+                <div><b>FROM:</b><br />{store?.name || 'My Shop'}<br />{store?.address || ''}<br />Tel: {store?.phone || ''}<br />{store?.email || ''}<br />{store?.vat_number ? `VAT: ${store.vat_number}` : ''}</div>
                 <div style={{ textAlign: 'right' }}><b>TO:</b><br />{selectedSupplier}<br />Date: {new Date().toLocaleDateString()}<br />Expected: {expectedDate || 'ASAP'}</div>
               </div>
               <table style={{ width: '100%', marginTop: 14, borderCollapse: 'collapse' }}>
@@ -162,6 +185,7 @@ export default function OrderClient() {
             </div>
             <div className="no-print" style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
               <button onClick={() => window.print()} style={{ flex: 1, background: '#243B38', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontWeight: '800' }}>🖨️ Print / PDF</button>
+              <button onClick={whatsappList} style={{ flex: 1, background: '#25D366', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontWeight: '800' }}>💬 WhatsApp PO</button>
               <button onClick={markReceived} style={{ flex: 1, background: '#008080', color: 'white', border: 'none', borderRadius: 10, padding: '12px', fontWeight: '800' }}>✓ Mark Received</button>
               <button onClick={() => setShowPO(false)} style={{ background: 'white', border: '1px solid #DCECE7', borderRadius: 10, padding: '12px', fontWeight: '700' }}>Close</button>
             </div>
