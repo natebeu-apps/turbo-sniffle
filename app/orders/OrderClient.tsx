@@ -14,6 +14,11 @@ export default function OrderClient() {
   const [expectedDate, setExpectedDate] = useState('')
   const [poNotes, setPoNotes] = useState('')
   const [poNumber, setPoNumber] = useState('')
+  const [todayStr, setTodayStr] = useState('')
+
+  useEffect(() => {
+    setTodayStr(new Date().toLocaleDateString())
+  }, [])
 
   async function load() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -47,7 +52,6 @@ export default function OrderClient() {
     setShowPO(true)
   }
 
-  // FIXED: Full PO text - same as the printed PO, with shop header
   function orderText() {
     const num = getPoNumber()
     const lines = poItems.map(p => `- ${p.name} x ${p.orderQty} @ N$${Number(p.cost_price || 0).toFixed(2)} = N$${(Number(p.cost_price || 0) * p.orderQty).toFixed(2)}`)
@@ -57,7 +61,7 @@ export default function OrderClient() {
       `Tel: ${store?.phone || ''}${store?.email ? ` • ${store?.email}` : ''}\n` +
       `${store?.vat_number ? `VAT: ${store?.vat_number}\n` : ''}` +
       `\nTo: ${selectedSupplier}\n` +
-      `Date: ${new Date().toLocaleDateString()}\n` +
+      `Date: ${todayStr}\n` +
       `Expected: ${expectedDate || 'ASAP'}\n` +
       `${poNotes ? `Notes: ${poNotes}\n` : ''}` +
       `\n${lines.join('\n')}\n` +
@@ -87,7 +91,6 @@ export default function OrderClient() {
       <h1 style={{ fontSize: 28, margin: 0 }}>Order List - Low Stock</h1>
       <p style={{ color: '#64748b' }}>Everything at or below its reorder level. Set how many to order, then generate a PO.</p>
 
-      {/* PO PREVIEW - what supplier will see */}
       <div style={{ ...card, marginTop: 16, background: '#F4EFE5' }}>
         <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>PO PREVIEW - What your supplier will see</h3>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, fontSize: 13, fontFamily: 'monospace' }}>
@@ -101,7 +104,7 @@ export default function OrderClient() {
           <div style={{ textAlign: 'right' }}>
             <b style={{ fontFamily: 'sans-serif' }}>TO:</b><br />
             {selectedSupplier}<br />
-            Date: {new Date().toLocaleDateString()}<br />
+            Date: {todayStr}<br />
             Items: {poItems.length} • Total: N${poTotal.toFixed(2)}
           </div>
         </div>
@@ -160,8 +163,8 @@ export default function OrderClient() {
                 <div style={{ fontWeight: '800', marginTop: 4 }}>{poNumber}</div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
-                <div><b>FROM:</b><br />{store?.name || 'My Shop'}<br />{store?.address || ''}<br />Tel: {store?.phone || ''}<br />{store?.email || ''}<br />{store?.vat_number ? `VAT: ${store.vat_number}` : ''}</div>
-                <div style={{ textAlign: 'right' }}><b>TO:</b><br />{selectedSupplier}<br />Date: {new Date().toLocaleDateString()}<br />Expected: {expectedDate || 'ASAP'}</div>
+                <div><b>FROM:</b><br />{store?.name || 'My Shop'}<br />{store?.address || ''}<br />Tel: {store?.phone || ''}<br />{store?.email || ''}<br />{store?.vat_number ? `VAT: ${store?.vat_number}` : ''}</div>
+                <div style={{ textAlign: 'right' }}><b>TO:</b><br />{selectedSupplier}<br />Date: {todayStr}<br />Expected: {expectedDate || 'ASAP'}</div>
               </div>
               <table style={{ width: '100%', marginTop: 14, borderCollapse: 'collapse' }}>
                 <thead><tr style={{ borderBottom: '1px solid #111' }}><th style={{ textAlign: 'left', padding: '6px 0' }}>Product</th><th>Qty</th><th>Buy Price</th><th style={{ textAlign: 'right' }}>Total</th></tr></thead>

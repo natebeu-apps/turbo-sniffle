@@ -16,6 +16,11 @@ export default function Business() {
   const [email, setEmail] = useState('')
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState('')
+  const [today, setToday] = useState('')
+
+  useEffect(() => {
+    setToday(new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }))
+  }, [])
 
   useEffect(() => {
     async function load() {
@@ -51,7 +56,6 @@ export default function Business() {
   }
 
   const shopName = store?.name || 'My Shop'
-  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
   return (
     <div style={{ color: '#243B38' }}>
@@ -91,7 +95,6 @@ export default function Business() {
         </button>
         {savedMsg && <p style={{ color: '#008080', fontSize: 13, fontWeight: '700', margin: '8px 0 0', textAlign: 'center' }}>{savedMsg}</p>}
 
-        {/* RECEIPT PREVIEW */}
         <div style={{ background: '#F4EFE5', borderRadius: 10, padding: '12px', marginTop: 12, fontSize: 13, fontFamily: 'monospace' }}>
           <b style={{ fontFamily: 'sans-serif' }}>RECEIPT PREVIEW:</b><br />
           {shopName}<br />
@@ -100,7 +103,6 @@ export default function Business() {
           {vatNumber && <>VAT No: {vatNumber}<br /></>}
         </div>
 
-        {/* PO PREVIEW - NEW */}
         <div style={{ background: 'white', border: '1px solid #DCECE7', borderRadius: 10, padding: '14px', marginTop: 12, fontSize: 13 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
